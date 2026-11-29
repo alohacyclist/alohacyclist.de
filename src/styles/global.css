@@ -171,3 +171,11 @@ h3.sec{margin:40px 0 0;padding:12px 0 0;border-top:1px solid var(--rule);font-fa
 .srcnow dt:first-child{margin-top:2px}
 @media (min-width:960px){.srcnow{padding:0 16px 4px;max-height:230px}}
 @media (max-width:959px){.srcnow{max-height:150px}}
+.vbtns{position:absolute;top:10px;right:12px;display:flex;gap:6px;z-index:2}
+.vbtns button{display:grid;place-items:center;width:34px;height:34px;padding:0;color:var(--muted);background:color-mix(in srgb,var(--bg) 78%,transparent);border:1px solid var(--rule);cursor:pointer;transition:color .15s,border-color .15s}
+.vbtns button:hover,.vbtns button:focus-visible{color:var(--accent);border-color:var(--accent)}
+.vbtns svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vbtns .i-play{display:none}
+.vbtns .paused .i-play{display:block}
+.vbtns .paused .i-pause{display:none}
+@media (max-width:959px){.vbtns{top:8px;right:10px}.vbtns button{width:32px;height:32px}}

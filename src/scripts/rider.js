@@ -689,10 +689,12 @@ function hud() {
   }
 }
 
-$('btnPlay').addEventListener('click', e => { playing = !playing; e.target.textContent = playing ? 'Pause' : 'Weiter'; });
+const playBtn = $('btnPlay');
+const showPlay = () => { const t = playing ? 'Pause' : 'Weiter'; playBtn.classList.toggle('paused', !playing); playBtn.setAttribute('aria-label', t); playBtn.title = t; };
+playBtn.addEventListener('click', () => { playing = !playing; showPlay(); });
 $('btnBuild').addEventListener('click', () => { intro.active = true; intro.t = 0; spin = 0; });
 $('btnReset').addEventListener('click', () => { off.copy(OFF0).applyAxisAngle(AXIS, applied * TURN); velYaw = velPitch = 0; });
-if (reduce) $('btnPlay').textContent = 'Weiter';
+showPlay();
 
 /* ---------- Schleife ---------- */
 let last = performance.now(), clock = 0, tilt = 0;

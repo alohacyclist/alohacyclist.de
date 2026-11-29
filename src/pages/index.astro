@@ -64,6 +64,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <div class="tag" id="gapTag" aria-hidden="true">Abstand <b id="gapTagVal">–</b></div>
         <p class="cap" id="cap" aria-hidden="true"></p>
         <p class="hint">Ziehen dreht · Scrollen umkreist</p>
+        <div class="vbtns" role="group" aria-label="Animation steuern">
+          <button type="button" id="btnPlay" aria-label="Pause" title="Pause">
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+          </button>
+          <button type="button" id="btnBuild" aria-label="Neu aufbauen" title="Neu aufbauen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.2h-4.2"/></svg>
+          </button>
+          <button type="button" id="btnReset" aria-label="Ansicht zurücksetzen" title="Ansicht zurücksetzen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.2"/></svg>
+          </button>
+        </div>
         <p class="fallback" id="fallback">3D-Ansicht lädt …</p>
       </div>
       <div class="hud">
@@ -119,11 +131,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <div class="sl wide"><label for="seg">Strecke <output id="segVal" for="seg"></output></label><input type="range" id="seg" min="0" max="14" step="1" value="0"></div>
           </div>
           <p class="assume"><span id="assume"></span> · <a href="#modell">Modell und Quellen</a></p>
-          <div class="acts">
-            <button type="button" id="btnPlay">Pause</button>
-            <button type="button" id="btnBuild">Neu aufbauen</button>
-            <button type="button" id="btnReset">Ansicht zurücksetzen</button>
-          </div>
         </details>
         <details class="tune" id="srcFold" name="hud">
           <summary>Quellen zu dieser Einstellung</summary>
