@@ -64,6 +64,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <div class="tag" id="gapTag" aria-hidden="true">Abstand <b id="gapTagVal">–</b></div>
         <p class="cap" id="cap" aria-hidden="true"></p>
         <p class="hint">Ziehen dreht · Scrollen umkreist</p>
+        <div class="vbtns left">
+          <button type="button" class="main" id="panelOpen" aria-expanded="false" aria-controls="panel" aria-label="Fahrer einstellen" title="Fahrer einstellen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+          </button>
+        </div>
         <div class="vbtns" role="group" aria-label="Animation steuern">
           <button type="button" id="btnPlay" aria-label="Pause" title="Pause">
             <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
@@ -111,7 +116,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <div class="s" id="komSub">–</div>
           </div>
         </div>
-        <button type="button" class="openp" id="panelOpen" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Fahrer einstellen</button>
         <details class="tune" id="srcFold">
           <summary>Quellen zu dieser Einstellung</summary>
           <dl class="src srcnow" id="srcNow"></dl>

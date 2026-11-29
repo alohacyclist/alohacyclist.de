@@ -202,3 +202,7 @@ h3.sec{margin:40px 0 0;padding:12px 0 0;border-top:1px solid var(--rule);font-fa
   .phead{cursor:default;touch-action:auto}
   .ptitle svg{display:none}
 }
+.vbtns.left{right:auto;left:12px}
+.vbtns .main,.vbtns .main[aria-expanded=true]{color:var(--accent);border-color:var(--accent)}
+.vbtns .main:hover,.vbtns .main[aria-expanded=true]{background:color-mix(in srgb,var(--accent) 16%,var(--bg))}
+@media (max-width:959px){.vbtns.left{left:10px}}
