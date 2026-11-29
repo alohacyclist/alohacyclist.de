@@ -756,6 +756,7 @@ for (const a of document.querySelectorAll('a[href="#modell"]')) a.addEventListen
   }
   function show(open, focus) {
     panel.hidden = !open; openBtn.setAttribute('aria-expanded', String(open)); save('alohaPanelOpen', open ? '1' : '0');
+    if (open) { openBtn.classList.remove('pulse'); save('alohaPanelSeen', '1'); }
     if (open) { place(); if (focus) tabs.find(t => t.getAttribute('aria-selected') === 'true').focus(); } else if (focus) openBtn.focus();
   }
   function pick(tab, focus) {
@@ -791,5 +792,7 @@ for (const a of document.querySelectorAll('a[href="#modell"]')) a.addEventListen
   });
   addEventListener('resize', () => { if (!panel.hidden) place(); });
   wide.addEventListener('change', () => { if (!panel.hidden) place(); });
+  /* Das Symbol pulsiert, bis das Fenster in dieser Sitzung einmal geöffnet wurde */
+  if (load('alohaPanelSeen') !== '1') openBtn.classList.add('pulse');
   if (load('alohaPanelOpen') === '1') show(true, false);
 }

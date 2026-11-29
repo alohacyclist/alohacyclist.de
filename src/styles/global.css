@@ -206,3 +206,8 @@ h3.sec{margin:40px 0 0;padding:12px 0 0;border-top:1px solid var(--rule);font-fa
 .vbtns .main,.vbtns .main[aria-expanded=true]{color:var(--accent);border-color:var(--accent)}
 .vbtns .main:hover,.vbtns .main[aria-expanded=true]{background:color-mix(in srgb,var(--accent) 16%,var(--bg))}
 @media (max-width:959px){.vbtns.left{left:10px}}
+.vbtns .main{position:relative}
+.vbtns .main.pulse::before,.vbtns .main.pulse::after{content:"";position:absolute;inset:-1px;border:1px solid var(--accent);pointer-events:none;animation:pulse 2s ease-out infinite}
+.vbtns .main.pulse::after{animation-delay:1s}
+@keyframes pulse{0%{transform:scale(1);opacity:.85}75%,100%{transform:scale(1.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.vbtns .main.pulse::before,.vbtns .main.pulse::after{display:none}}
