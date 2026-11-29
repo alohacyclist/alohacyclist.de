@@ -29,7 +29,7 @@ const projects = [
   {
     status: 'ALLTAGSINSTALLATION · LIVE',
     title: 'Ein Museum, in dem die KI nur vorschlagen darf',
-    text: 'Ein Freund und ich schicken uns regelmäßig Fotos von Dingen, die zufällig wie Kunst aussehen. Daraus wurde ein Museum zum Mitmachen, inspiriert von Paulus Goerden: Foto hochladen, Rahmen auslosen, die anderen deuten. Den Wandtext wählen die Stimmen, nicht die KI.',
+    text: 'Ein Freund und ich schicken uns regelmäßig Fotos von Dingen, die zufällig wie Kunst aussehen. Daraus wurde ein Museum zum Mitmachen, inspiriert von <a href="https://www.instagram.com/paulusgoerden/" rel="noopener">Paulus Goerden</a>: Foto hochladen, Rahmen auslosen, die anderen deuten. Den Wandtext wählen die Stimmen, nicht die KI.',
     stack: 'React, Supabase, Edge Functions, OpenAI',
     links: [{ label: 'alltagsinstallation.de', href: 'https://alltagsinstallation.de' }],
   },
@@ -153,7 +153,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <div>
               <p class="st">{p.status}</p>
               <h3>{p.title}</h3>
-              <p>{p.text}</p>
+              <p set:html={p.text} />
               {p.stack && <dl class="meta"><dt>Stack</dt><dd>{p.stack}</dd></dl>}
               {p.links.length > 0 && (
                 <ul class="links2">
