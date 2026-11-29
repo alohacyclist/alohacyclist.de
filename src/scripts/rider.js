@@ -109,7 +109,7 @@ const SEGS = [
   { name: 'Coll de Rates', km: 6.43, gain: 347, surf: 'asphalt', kom: [717, 'T. Pogačar', '19.12.2025'] },
   { name: 'Mur de Huy', km: 1.3, gain: 124, surf: 'asphalt', kom: [163, 'P. Seixas', '22.04.2026'] },
   { name: 'Koppenberg', km: 0.583, gain: 63, surf: 'pflaster', kom: [98, 'T. Pogačar', '06.04.2025'] },
-  { name: 'Paterberg', km: 0.378, gain: 45, surf: 'pflaster', kom: null },
+  { name: 'Paterberg', km: 0.37, gain: 45, surf: 'pflaster', kom: [44, 'Jens V.', 'Abruf 29.11.2026'] },
   { name: 'Oude Kwaremont', km: 1.48, gain: 64, surf: 'pflaster', kom: [169, 'T. Pogačar', '06.04.2025'] },
   /* gain ist die Nettohöhe für die mittlere Steigung (hier leicht bergab), up die angezeigten Höhenmeter */
   { name: 'Wald von Arenberg', km: 2.2, gain: -22, up: 12, surf: 'pflaster', kom: [166, 'T. Mazzone', 'Abruf 29.11.2026'] },
