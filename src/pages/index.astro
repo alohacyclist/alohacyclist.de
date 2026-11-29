@@ -99,7 +99,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <div class="s" id="komSub">–</div>
           </div>
         </div>
-        <details class="tune" id="tune">
+        <details class="tune" id="tune" name="hud">
           <summary>Fahrer einstellen</summary>
           <div class="sliders">
             <div class="sl"><label for="pw">Leistung <output id="pwVal" for="pw"></output></label><input type="range" id="pw" min="0" max="1000" step="1" value="277"></div>
@@ -124,6 +124,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <button type="button" id="btnBuild">Neu aufbauen</button>
             <button type="button" id="btnReset">Ansicht zurücksetzen</button>
           </div>
+        </details>
+        <details class="tune" id="srcFold" name="hud">
+          <summary>Quellen zu dieser Einstellung</summary>
+          <dl class="src srcnow" id="srcNow"></dl>
+          <p class="assume"><a href="#modell">Alle Quellen und Annahmen</a></p>
         </details>
       </div>
     </aside>

@@ -550,6 +550,7 @@ function range() {
   E.kneeSub.classList.toggle('off', !ok);
   set(E.out, de(saddleH * 100, 1) + ' cm');
 }
+let srcSig = '';
 function perf() {
   const seg = SEGS[ride.seg];
   const paved = seg && seg.surf === 'pflaster';
@@ -598,6 +599,23 @@ function perf() {
       set($('komT'), clock2(seg.kom[0])); set($('komDiff'), (diff >= 0 ? '+' : '−') + clock2(Math.abs(diff)));
       set($('komSub'), (seg.kom[1] ? seg.kom[1] + ' · ' : '') + seg.kom[2]);
     } else { set($('komT'), '–'); set($('komDiff'), ''); set($('komSub'), 'nicht verifiziert'); }
+  }
+
+  /* Quellen, die für die aktuelle Einstellung gelten: Text kommt aus dem Quellenabschnitt am Seitenende */
+  const keys = ['martin', 'cda', effSurf === 'glatt' ? 'glatt' : effSurf === 'pflaster' ? 'pflaster' : 'rau'];
+  if (effSurf === 'pflaster') keys.push('glatt'); else if (effSurf !== 'glatt') keys.push('druck');
+  if (ride.wind > 0) keys.push('wind');
+  if (ride.mode !== 'solo') keys.push(ride.mode);
+  if (V) keys.push('air');
+  if (seg && seg.alt) keys.push('rho');
+  keys.push('ge', 'knie');
+  const sig = keys.join() + '|' + ride.seg;
+  if (sig !== srcSig) {
+    srcSig = sig;
+    let html = '';
+    if (seg) { const dt = document.querySelectorAll('#segSrc > dt')[ride.seg - 1], dd = dt && dt.nextElementSibling; if (dd) html += '<dt>' + dt.innerHTML + '</dt><dd>' + dd.innerHTML + '</dd>'; }
+    for (const k of keys) { const dt = document.querySelector('#modell dt[data-k="' + k + '"]'), dd = dt && dt.nextElementSibling; if (dd) html += '<dt>' + dt.innerHTML + '</dt><dd>' + dd.innerHTML + '</dd>'; }
+    $('srcNow').innerHTML = html;
   }
 
   const warn = [];
@@ -717,3 +735,6 @@ function frame(now) {
 applyAccent(accentIdx); fit(); range(); perf();
 root.classList.add('live');
 requestAnimationFrame(frame);
+
+/* Sprung zu den Quellen klappt die erste Liste am Seitenende auf */
+for (const a of document.querySelectorAll('a[href="#modell"]')) a.addEventListener('click', () => { const d = document.querySelector('#modell details'); if (d) d.open = true; });
