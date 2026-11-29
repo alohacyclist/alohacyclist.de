@@ -1,7 +1,7 @@
 <section class="about" id="modell">
       <h2 class="sec">MODELL UND QUELLEN</h2>
       <p style="margin-top:24px">Das Tempo folgt aus einem Leistungsgleichgewicht: Die Leistung an der Kurbel deckt Luftwiderstand, Rollwiderstand, Lagerreibung und Hangabtrieb. Das Modell stammt von Martin et al. (1998) und wurde dort gegen Leistungsmessungen auf der Straße geprüft (R² = 0,97). Hier gilt der Fall gleichmäßiger Fahrt, also ohne Beschleunigung.</p>
-      <p class="formula">P = [ ½·ρ·CdA·u·(v + W·cos α)·v + Crr·m·g·cos θ·v + (0,091 + 0,0087·v)·v + m·g·sin θ·v ] / 0,97698<br>u = √[ (v + W·cos α)² + (W·sin α)² ] &nbsp; Scheinwind aus Fahrtempo v, Windstärke W und Windrichtung α</p>
+      <p class="formula">P = [ ½·ρ·CdA·u·(v + W·cos α)·v + Crr·m·g·cos θ·v + (0,091 + 0,0087·v)·v + m·g·sin θ·v + V<sub>Pflaster</sub> ] / 0,97698<br>u = √[ (v + W·cos α)² + (W·sin α)² ] &nbsp; Scheinwind aus Fahrtempo v, Windstärke W und Windrichtung α</p>
       <dl class="src">
         <dt>Leistungsmodell, Kettenwirkungsgrad 97,698 %, Lagerreibung</dt>
         <dd><a href="https://collections.lib.utah.edu/ark:/87278/s6jd5f71">Martin, Milliken, Cobb, McFadden &amp; Coggan (1998)</a>, J Appl Biomech 14(3), 276–291. Zahlenwerte nach Sekundärquellen, Originaltext noch gegenprüfen.</dd>
@@ -11,10 +11,24 @@
         <dd>Bremskraft in Fahrtrichtung = ½·ρ·CdA·u²·cos β mit Scheinwind u und Anströmwinkel β: <a href="https://www.jsc-journal.com/index.php/JSC/article/view/168">Isvan (2015)</a>, J Sci Cycling 4(1), 42–50. CdA bleibt hier bei jedem Anströmwinkel gleich. Die winkelabhängige Variante nennt die Arbeit selbst nicht validiert, die Seitenkraft ist nicht enthalten.</dd>
         <dt>Windschatten in der Viererreihe: 4 %, 42 %, 48 % und 47 % weniger Luftwiderstand auf Platz 1 bis 4</dt>
         <dd>Mittelwerte einer Feldmessung zur Mannschaftsverfolgung im Velodrom Manchester: <a href="https://journals.sagepub.com/doi/full/10.1177/1754337117692280">DOI 10.1177/1754337117692280</a>. Der Faktor wirkt nur auf den Luftwiderstand, deshalb schrumpft die Ersparnis am Berg. Gemessen wurde in Verfolgerhaltung, hier ist der Wert auf die Rennradhaltung übertragen. Andere Arbeiten finden für den zweiten Fahrer je nach Haltung, Abstand und Methode zwischen etwa 23 % und 49 %. Für Seitenwind gibt es keine belegten Werte.</dd>
+        <dt>Peloton mit 121 Fahrern: 84 % an der Spitze, 59–67 % an der vorderen Außenkante, 35 % in der dritten Reihe, 5–10 % im hinteren Mittelfeld</dt>
+        <dd>Windkanal und CFD für ein dichtes Feld in 17 Reihen bei 54 km/h: <a href="https://doi.org/10.1016/j.jweia.2018.06.011">Blocken et al. (2018)</a>, J Wind Eng Ind Aerodyn. Verwendet sind nur die im Text genannten Werte, für die Spannen der Mittelwert. Die Werte je Fahrer stehen dort nur in Abbildungen. Für andere Feldgrößen gibt es keine Messung, deshalb lässt sich die Gruppengröße nicht stufenlos stellen. Die Abstände im Bild sind gesetzt, die Studie beziffert sie nicht.</dd>
+        <dt>Hinter dem Motorrad: 52 %, 77 %, 88 % und 93 % des Luftwiderstands bei 2,64 m, 10 m, 30 m und 50 m Abstand</dt>
+        <dd>Windkanal und CFD: <a href="https://doi.org/10.1007/s12283-020-00332-z">Blocken, Malizia, van Druenen &amp; Gillmeier (2020)</a>, Sports Engineering 23, 19. Zwischen den vier Messpunkten rechnet der Regler linear und kennzeichnet den Wert mit „~“.</dd>
+        <dt>Hinter dem Auto: etwa 80 % bei 10 m und etwa 93 % bei 40 m</dt>
+        <dd><a href="https://doi.org/10.1016/j.jweia.2023.105353">Blocken, Gillmeier, Malizia &amp; van Druenen (2023)</a>, J Wind Eng Ind Aerodyn 234, 105353. Übernommen sind die zwei Werte aus der Zusammenfassung, der Volltext mit weiteren Abständen lag mir nicht vor. Dazwischen linear.</dd>
+        <dt>Luftströmung hinter dem Fahrzeug</dt>
+        <dd>Schematische Darstellung, keine Strömungssimulation. Belegt ist nur das Tempo der Luft auf der Achse: u/v = √(Widerstandsanteil im jeweiligen Abstand), abgeleitet aus den Messwerten oben. Form, Breite und Unruhe der Lufttasche sind gezeichnet, nicht gemessen.</dd>
+        <dt>Kopfsteinpflaster: Vibrationsverlust V = 0,298 · 0,250 · p · v² in Watt (p in bar, v in km/h, sitzend)</dt>
+        <dd><a href="https://repository.tudelft.nl/record/uuid:c33246b4-b42e-49cb-b042-c0b7ee4a0ac0">Vázquez Fernández (2025)</a>, Masterarbeit TU Delft, als <a href="https://doi.org/10.21203/rs.3.rs-10390782/v1">Preprint</a> mit Dell’Orto &amp; Moore (2026), noch nicht begutachtet. Gemessen mit einem Fahrer (100 kg), 28-mm-Reifen, Holzleisten von 20 mm Höhe als Pflasterersatz, 10 bis 30 km/h und 3,5 bis 5,5 bar; R² = 0,883. Einzelne Messpunkte liegen deutlich neben dem Modell (164 W gemessen gegen 235 W gerechnet bei 3,5 bar und 30 km/h). Der Verlust kommt hier zum Rollwiderstand des glatten Bodens hinzu. Belastbar ist die Richtung: Auf Pflaster kostet höherer Druck Leistung, auf glattem Boden spart er sie. Über 30 km/h ist das Modell hochgerechnet und liefert vermutlich zu hohe Verluste, die Bestzeiten der Profis erreicht man damit nicht.</dd>
+        <dt>Reifendruck auf Asphalt und Schotter: Effekt nicht belegt</dt>
+        <dd>Messung mit Fahrradanhänger auf Asphalt und Klinker, 26 und 28 mm, 4,8 bis 6,0 bar: Belag und Tempo wirken signifikant, Druck und Reifenbreite nicht. <a href="https://repository.tudelft.nl/file/File_ed875808-b5b5-44f4-870a-baeb63d9405f">Dijkman (2024)</a>, Masterarbeit TU Delft. Der Druckregler ist dort deshalb abgeschaltet. Dieselbe Arbeit misst für Rennreifen auf Asphalt nur 0,0016 bis 0,0021 und hält das selbst für eher zu niedrig.</dd>
         <dt>Rollwiderstand und Reifendruck auf glattem Boden</dt>
         <dd>Cr = 0,1071 · p<sup>−0,477</sup> mit p in kPa, gemessen von 150 bis 1200 kPa in einem Hallenflur: <a href="https://www.tandfonline.com/doi/abs/10.1080/001401399185009">Grappe et al. (1999)</a>, Ergonomics 42(10), 1361–1371.</dd>
         <dt>Rollwiderstand auf Asphalt 0,0122, feinem Schotter 0,0147, grobem Schotter 0,0183</dt>
-        <dd>Feldmessung, <a href="https://www.researchgate.net/publication/305080763_What_is_Slowing_Me_Down_Estimation_of_Rolling_Resistances_During_Cycling">„What is Slowing Me Down?“</a>, Procedia Engineering (2016). Anderes Rad als bei Grappe, deshalb nicht direkt mit dem glatten Boden vergleichbar.</dd>
+        <dd>Feldmessung, <a href="https://www.researchgate.net/publication/305080763_What_is_Slowing_Me_Down_Estimation_of_Rolling_Resistances_During_Cycling">„What is Slowing Me Down?“</a>, Procedia Engineering (2016). Anderes Rad als bei Grappe, deshalb nicht direkt mit dem glatten Boden vergleichbar. Für Rennreifen ist der Asphaltwert hoch: Mit „glatt“ landet der Fahrer bei 7 W/kg und 65 kg an der Alpe d’Huez bei 32:44, die Bestzeit liegt bei 32:26. Mit „Asphalt“ braucht er zwei Minuten länger.</dd>
+        <dt>Luftdichte auf den Alpenstrecken</dt>
+        <dd>Normatmosphäre nach ISO 2533 für die mittlere Höhe der Strecke: ρ = 1,225 · (1 − 2,25577·10⁻⁵ · h)<sup>4,2559</sup>. Sonst 1,225 kg/m³.</dd>
         <dt>Energieverbrauch</dt>
         <dd>Arbeit = Leistung × Zeit. Die Spanne in kcal ergibt sich aus Bruttowirkungsgraden von 20,4 % und 21,9 %, gemessen bei trainierten Radfahrern über eine Stunde mit 315 bis 342 W. Für andere Leistungen ist sie eine Hochrechnung, für kurze Spitzenleistungen gilt sie nicht: <a href="https://www.thieme-connect.com/products/ejournals/pdf/10.1055/s-2007-1021038.pdf">Horowitz, Sidossis &amp; Coyle (1994)</a>, Int J Sports Med 15(3), 152–157.</dd>
         <dt>Kniebeugung am unteren Totpunkt, 30 bis 40°</dt>
@@ -22,6 +36,26 @@
         <dt>Oberschenkel 25,4 % und Unterschenkel 23,3 % der Körpergröße</dt>
         <dd><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10702241/table/T1">Anthropometrie-Tabelle</a>, Front. Bioeng. Biotechnol. (2023); hier für 1,80 m.</dd>
       </dl>
-      <p><strong>Annahmen ohne Beleg:</strong> Rahmengeometrie, Rumpf- und Armlängen, Hüftposition auf dem Sattel und der Verlauf des Fußwinkels sind vereinfachte Setzungen. Der Kniewinkel ist deshalb ein Modellwert. Radgewicht 8 kg und Luftdichte 1,225 kg/m³ (15 °C, Meereshöhe) sind fest eingestellt.</p>
-      <p><strong>Bewusst nicht enthalten:</strong> Kopfsteinpflaster und der Einfluss des Reifendrucks auf rauem Untergrund. Dafür fehlen noch geprüfte Zahlen.</p>
+      <h3 class="sec">STRECKEN UND BESTZEITEN</h3>
+      <p style="margin-top:16px">Die Zeit gilt für gleichmäßige Fahrt mit fester Leistung über die mittlere Steigung, mit fliegendem Start. Die Strava-Bestzeiten (KOM) sind von Hand eingetragen, mit Datum der Fahrt oder des Abrufs. Sie können inzwischen unterboten sein, und viele stammen aus Rennen mit Windschatten.</p>
+      <dl class="src">
+        <dt>Alpe d’Huez: 12,02 km, 1.047 Hm · KOM 32:26, Tadej Pogačar, 24.07.2026</dt>
+        <dd>Segmentdaten nach <a href="https://www.cyclingnews.com/pro-cycling/teams-riders/tadej-pogacar-beats-nearly-30-year-old-alpe-dhuez-climbing-record-set-by-marco-pantani/">Cyclingnews</a>, Bestenliste nach <a href="https://www.tour-magazin.de/profi-radsport/tour-de-france-2026-fans-strava/">TOUR</a> (05.08.2026).</dd>
+        <dt>Mont Ventoux ab Bédoin: 20,74 km, 1.569 Hm · KOM 53:47, Tadej Pogačar, 22.07.2025</dt>
+        <dd><a href="https://www.cyclingweekly.com/news/kom-history-made-tadej-pogacar-sets-new-record-on-mont-ventoux-during-stage-16-of-the-tour-de-france">Cycling Weekly</a>.</dd>
+        <dt>Col du Galibier über den Lautaret: 22,86 km, 1.182 Hm · KOM 50:39, Tadej Pogačar, 02.07.2024</dt>
+        <dd><a href="https://www.mon-sejour-en-montagne.com/experience/qui-pourra-battre-tadej-pogacar-ses-kom-sur-strava-dans-les-alpes-les-pyrenees-et-le-massif-central/">mon-sejour-en-montagne.com</a>.</dd>
+        <dt>Koppenberg: 63 Hm bei 10,8 % · KOM 1:38, Tadej Pogačar, 06.04.2025</dt>
+        <dd>Anstieg nach <a href="https://zwiftinsider.com/portal/koppenberg/">Zwift Insider</a>, Bestzeit nach <a href="https://cyclingweekly.com/news/tadej-pogacar-bags-handful-of-strava-koms-in-tour-of-flanders-onslaught">Cycling Weekly</a>. Ob sie noch steht, ist offen.</dd>
+        <dt>Paterberg: 45 Hm bei 11,9 % · Bestzeit nicht verifiziert</dt>
+        <dd><a href="https://zwiftinsider.com/paterberg/">Zwift Insider</a>. Ältere Berichte nennen 48 und 53 Sekunden.</dd>
+        <dt>Wald von Arenberg: 2,3 km · Bestzeit nicht verifiziert</dt>
+        <dd>Länge nach <a href="https://www.cyclingnews.com/features/what-is-the-trouee-darenberg">Cyclingnews</a>. Zum Höhenprofil widersprechen sich die Quellen (20 m Anstieg oder 10 m Gefälle), gerechnet wird flach. Die Bestzeit hält laut Berichten Wout van Aert, die Zeit selbst habe ich nicht gefunden.</dd>
+        <dt>Carrefour de l’Arbre: 1,97 km, 2 Hm · KOM 2:48, Abruf 29.11.2026</dt>
+        <dd>Länge nach <a href="https://cyclinguptodate.com/cycling/despite-puncture-van-aert-clocks-fastest-carrefour-de-larbre-time-and-takes-strava-kom-at-paris-roubaix">CyclingUpToDate</a>, Höhenmeter und Bestzeit nach <a href="https://veloviewer.com/segments/642996">VeloViewer</a>, das den Fahrer nicht nennt. 2023 lag Wout van Aert bei 2:50.</dd>
+        <dt>Montmartre, Rue Lepic: 1,1 km bei 5,9 % · Bestzeit nicht verifiziert</dt>
+        <dd>Angabe des Tour-Veranstalters nach <a href="https://www.cyclingnews.com/news/the-2025-tour-de-france-will-climb-montmartre-just-6km-from-the-finish-on-final-stage">Cyclingnews</a>. Gerechnet wie durchgehendes Pflaster, der genaue Pflasteranteil ist nicht belegt.</dd>
+      </dl>
+      <p><strong>Annahmen ohne Beleg:</strong> Rahmengeometrie, Rumpf- und Armlängen, Hüftposition auf dem Sattel und der Verlauf des Fußwinkels sind vereinfachte Setzungen. Der Kniewinkel ist deshalb ein Modellwert. Das Radgewicht ist auf 8 kg festgelegt. Alle Windschattenwerte wurden bei rund 54 km/h und Windstille gemessen und gelten hier für jedes Tempo.</p>
+      <p><strong>Bewusst nicht enthalten:</strong> LKW und Lieferwagen, weil ich dazu keine Messung für Radfahrer gefunden habe. Champs-Élysées, weil belastbare Segmentdaten fehlen. Pelotons anderer Größe und Seitenwind im Windschatten, weil es dafür keine Zahlen gibt.</p>
     </section>

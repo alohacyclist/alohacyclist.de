@@ -61,6 +61,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <svg class="lead" id="lead" aria-hidden="true"><line id="leadLine"></line><circle id="leadDot" r="5"></circle></svg>
         <div class="tag" id="tag" aria-hidden="true">Knie rechts <b id="tagVal">–</b></div>
         <div class="tag" id="windTag" aria-hidden="true">Wind <b id="windTagVal">–</b></div>
+        <div class="tag" id="gapTag" aria-hidden="true">Abstand <b id="gapTagVal">–</b></div>
         <p class="cap" id="cap" aria-hidden="true"></p>
         <p class="hint">Ziehen dreht · Scrollen umkreist</p>
         <p class="fallback" id="fallback">3D-Ansicht lädt …</p>
@@ -98,13 +99,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <div class="sl"><label for="pos">Position <output id="posVal" for="pos"></output></label><input type="range" id="pos" min="0" max="1" step="1" value="0"></div>
             <div class="sl"><label for="saddle">Sattel <output id="saddleOut" for="saddle"></output></label><input type="range" id="saddle" min="68" max="77" step="0.5" value="73.5"></div>
             <div class="sl"><label for="grade">Steigung <output id="gradeVal" for="grade"></output></label><input type="range" id="grade" min="-5" max="25" step="0.5" value="0"></div>
-            <div class="sl"><label for="surf">Boden <output id="surfVal" for="surf"></output></label><input type="range" id="surf" min="0" max="3" step="1" value="0"></div>
-            <div class="sl"><label for="bar">Reifendruck <output id="barVal" for="bar"></output></label><input type="range" id="bar" min="3" max="8" step="0.1" value="6"></div>
+            <div class="sl"><label for="surf">Boden <output id="surfVal" for="surf"></output></label><input type="range" id="surf" min="0" max="4" step="1" value="0"></div>
+            <div class="sl"><label for="bar">Druck <output id="barVal" for="bar"></output></label><input type="range" id="bar" min="3" max="8" step="0.1" value="6"></div>
             <div class="sl"><label for="wind">Wind <output id="windVal" for="wind"></output></label><input type="range" id="wind" min="0" max="40" step="1" value="0"></div>
             <div class="sl"><label for="windDir">Richtung <output id="dirVal" for="windDir"></output></label><input type="range" id="windDir" min="0" max="345" step="15" value="0"></div>
-            <div class="sl"><label for="grp">Gruppe <output id="grpVal" for="grp"></output></label><input type="range" id="grp" min="0" max="1" step="1" value="0"></div>
+            <div class="sl"><label for="grp">Gruppe <output id="grpVal" for="grp"></output></label><input type="range" id="grp" min="0" max="4" step="1" value="0"></div>
             <div class="sl"><label for="place">Platz <output id="placeVal" for="place"></output></label><input type="range" id="place" min="1" max="4" step="1" value="2"></div>
+            <div class="sl"><label for="gap">Abstand <output id="gapVal" for="gap"></output></label><input type="range" id="gap" min="0" max="1000" step="1" value="155"></div>
+            <div class="sl wide"><label for="seg">Strecke <output id="segVal" for="seg"></output></label><input type="range" id="seg" min="0" max="8" step="1" value="0"></div>
           </div>
+          <p class="assume segout" id="segOut"></p>
           <p class="assume"><span id="assume"></span> · <a href="#modell">Modell und Quellen</a></p>
           <div class="acts">
             <button type="button" id="btnPlay">Pause</button>
@@ -120,7 +124,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <p class="eyebrow">KÖLN · FULLSTACK · SEIT 2021</p>
         <h1>Software, die im Sport etwas <em>misst.</em></h1>
         <p class="who">Christian Müller<span>Fullstack-Entwickler, früher Grundschullehrer</span></p>
-        <p class="lede">Ich baue Produkte von der Datenbank bis zur Oberfläche. Der Fahrer berechnet seine Beinbewegung in jedem Bild neu. Gib ihm mehr Watt, Gegenwind, Schotter oder eine Gruppe mit Windschatten und er rechnet Tempo, W/kg und Energieverbrauch aus.</p>
+        <p class="lede">Ich baue Produkte von der Datenbank bis zur Oberfläche. Der Fahrer berechnet seine Beinbewegung in jedem Bild neu. Gib ihm mehr Watt, Gegenwind, Kopfsteinpflaster oder ein Motorrad als Windschatten, schick ihn die Alpe d’Huez hoch, und er rechnet Tempo, W/kg, Energieverbrauch und Fahrzeit aus.</p>
         <ul class="links">
           <li><a class="primary" href="#kontakt">Kontakt</a></li>
           <li><a href="https://github.com/alohacyclist">GitHub</a></li>
