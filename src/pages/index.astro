@@ -1,0 +1,164 @@
+---
+import Base from '../layouts/Base.astro';
+import model from '../model.html?raw';
+
+const projects = [
+  {
+    status: 'RAMPIO · IN DER TESTPHASE',
+    title: 'Laktatdiagnostik im Browser',
+    text: 'Software für Laktattests: Stufentests erfassen, Schwellen nach verschiedenen Modellen vergleichen, Trainingszonen ableiten und Berichte für Athletinnen und Athleten erzeugen. Für Coaches, Labore und alle, die sich selbst testen.',
+    links: [{ label: 'rampio.de', href: 'https://rampio.de' }],
+  },
+  {
+    status: 'ETMAL · BETA',
+    title: 'Wahl statt Plan',
+    text: 'Ein Trainingsbegleiter auf Basis von intervals.icu. Statt eines starren Plans gibt es jeden Tag eine Auswahl an Einheiten für Rad, Laufen oder Schwimmen, dazu eine kürzere Variante. Ich trainiere selbst damit.',
+    stack: 'React, Hono, Cloudflare Workers',
+    links: [
+      { label: 'etmal.coach', href: 'https://etmal.coach' },
+      { label: 'GitHub', href: 'https://github.com/alohacyclist/intervals-coach' },
+    ],
+  },
+  {
+    status: 'BACHELORARBEIT · BIKEFIT',
+    title: 'Pose Estimation im Browser',
+    text: 'Wie genau und wie schnell misst ein quantisiertes MoveNet den Kniewinkel beim Radfahren, direkt im Browser? Gemessen gegen eine Ground Truth aus Tracker. FP16 hielt die Genauigkeit von FP32, INT8 war im WASM-Backend langsamer.',
+    stack: 'TensorFlow.js, WebAssembly, MoveNet, Python',
+    links: [{ label: 'GitHub', href: 'https://github.com/alohacyclist/BikeFit' }],
+  },
+  {
+    status: 'ALLTAGSINSTALLATION · LIVE',
+    title: 'Ein Museum, in dem die KI nur vorschlagen darf',
+    text: 'Ein Freund und ich schicken uns regelmäßig Fotos von Dingen, die zufällig wie Kunst aussehen. Daraus wurde ein Museum zum Mitmachen, inspiriert von Paulus Goerden: Foto hochladen, Rahmen auslosen, die anderen deuten. Den Wandtext wählen die Stimmen, nicht die KI.',
+    stack: 'React, Supabase, Edge Functions, OpenAI',
+    links: [{ label: 'alltagsinstallation.de', href: 'https://alltagsinstallation.de' }],
+  },
+  {
+    status: 'RIDTIPP · SAISON 2026',
+    title: 'Ein Tippspiel, bei dem die Datenbank die Regeln durchsetzt',
+    text: 'Entstanden zur Tour de France 2026 für eine private Runde, später um Vuelta, WM und Il Lombardia erweitert. Fremde Tipps bleiben bis zum Start verdeckt. Das regelt Row Level Security in Postgres, auch ein manipulierter Client sieht vorher nichts.',
+    stack: 'React, TypeScript, Supabase, pgTAP',
+    links: [
+      { label: 'ridtipp.xyz', href: 'https://ridtipp.xyz' },
+      { label: 'GitHub', href: 'https://github.com/alohacyclist/tdf-tippspiel' },
+    ],
+  },
+  {
+    status: 'TRADINGAGENTS · LÄUFT LOKAL',
+    title: 'Ein eigener MCP-Server',
+    text: 'Entstanden in meinem Projekt zu KI-Agenten in der Geldanlage. Der Server läuft lokal auf meinem Rechner, der Code ist nicht öffentlich.',
+    links: [],
+  },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<Base title="Christian Müller · alohacyclist">
+  <div class="shell">
+
+    <aside class="stage" aria-label="3D-Radfahrer mit Messwerten">
+      <div class="view" id="view">
+        <canvas id="gl" tabindex="0" aria-label="Radfahrer als 3D-Drahtmodell. Ziehen oder Pfeiltasten links und rechts drehen die Ansicht."></canvas>
+        <svg class="lead" id="lead" aria-hidden="true"><line id="leadLine"></line><circle id="leadDot" r="5"></circle></svg>
+        <div class="tag" id="tag" aria-hidden="true">Knie rechts <b id="tagVal">–</b></div>
+        <div class="tag" id="windTag" aria-hidden="true">Wind <b id="windTagVal">–</b></div>
+        <p class="cap" id="cap" aria-hidden="true"></p>
+        <p class="hint">Ziehen dreht · Scrollen umkreist</p>
+        <p class="fallback" id="fallback">3D-Ansicht lädt …</p>
+      </div>
+      <div class="hud">
+        <div class="reads">
+          <div class="cell">
+            <div class="k">Tempo</div>
+            <div class="v"><span id="spd">–</span> <small>km/h</small></div>
+            <div class="s" id="spdSub">–</div>
+          </div>
+          <div class="cell">
+            <div class="k">Leistung</div>
+            <div class="v"><span id="wkg">–</span> <small>W/kg</small></div>
+            <div class="s" id="wkgSub">–</div>
+          </div>
+          <div class="cell">
+            <div class="k">Energie</div>
+            <div class="v"><span id="kcal">–</span> <small class="u-wide">kcal/h</small></div>
+            <div class="s"><span id="kj">–</span> kJ/h Arbeit</div>
+          </div>
+          <div class="cell">
+            <div class="k">Kniewinkel</div>
+            <div class="v"><span id="kneeNow">–</span><small>°</small></div>
+            <div class="s" id="kneeSub">–</div>
+          </div>
+        </div>
+        <details class="tune" id="tune">
+          <summary>Fahrer einstellen</summary>
+          <div class="sliders">
+            <div class="sl"><label for="pw">Leistung <output id="pwVal" for="pw"></output></label><input type="range" id="pw" min="0" max="1000" step="1" value="277"></div>
+            <div class="sl"><label for="wkgIn">relativ <output id="wkgVal" for="wkgIn"></output></label><input type="range" id="wkgIn" min="0.5" max="8" step="0.1" value="2.7"></div>
+            <div class="sl"><label for="mass">Gewicht <output id="massVal" for="mass"></output></label><input type="range" id="mass" min="50" max="110" step="1" value="75"></div>
+            <div class="sl"><label for="cad">Kadenz <output id="cadVal" for="cad"></output></label><input type="range" id="cad" min="60" max="120" step="1" value="85"></div>
+            <div class="sl"><label for="pos">Position <output id="posVal" for="pos"></output></label><input type="range" id="pos" min="0" max="1" step="1" value="0"></div>
+            <div class="sl"><label for="saddle">Sattel <output id="saddleOut" for="saddle"></output></label><input type="range" id="saddle" min="68" max="77" step="0.5" value="73.5"></div>
+            <div class="sl"><label for="grade">Steigung <output id="gradeVal" for="grade"></output></label><input type="range" id="grade" min="-5" max="25" step="0.5" value="0"></div>
+            <div class="sl"><label for="surf">Boden <output id="surfVal" for="surf"></output></label><input type="range" id="surf" min="0" max="3" step="1" value="0"></div>
+            <div class="sl"><label for="bar">Reifendruck <output id="barVal" for="bar"></output></label><input type="range" id="bar" min="3" max="8" step="0.1" value="6"></div>
+            <div class="sl"><label for="wind">Wind <output id="windVal" for="wind"></output></label><input type="range" id="wind" min="0" max="40" step="1" value="0"></div>
+            <div class="sl"><label for="windDir">Richtung <output id="dirVal" for="windDir"></output></label><input type="range" id="windDir" min="0" max="345" step="15" value="0"></div>
+          </div>
+          <p class="assume"><span id="assume"></span> · <a href="#modell">Modell und Quellen</a></p>
+          <div class="acts">
+            <button type="button" id="btnPlay">Pause</button>
+            <button type="button" id="btnBuild">Neu aufbauen</button>
+            <button type="button" id="btnReset">Ansicht zurücksetzen</button>
+          </div>
+        </details>
+      </div>
+    </aside>
+
+    <main class="copy" id="top">
+      <header class="intro">
+        <p class="eyebrow">KÖLN · FULLSTACK · SEIT 2021</p>
+        <h1>Software, die im Sport etwas <em>misst.</em></h1>
+        <p class="who">Christian Müller<span>Fullstack-Entwickler, früher Grundschullehrer</span></p>
+        <p class="lede">Ich baue Produkte von der Datenbank bis zur Oberfläche. Der Fahrer berechnet seine Beinbewegung in jedem Bild neu. Gib ihm mehr Watt, Gegenwind oder Schotter und er rechnet Tempo, W/kg und Energieverbrauch aus.</p>
+        <ul class="links">
+          <li><a class="primary" href="#kontakt">Kontakt</a></li>
+          <li><a href="https://github.com/alohacyclist">GitHub</a></li>
+        </ul>
+      </header>
+
+      <section id="projekte">
+        <h2 class="sec">PROJEKTE <span>{pad(projects.length)}</span></h2>
+        {projects.map((p, i) => (
+          <article class="proj">
+            <div class="no">{pad(i + 1)}</div>
+            <div>
+              <p class="st">{p.status}</p>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+              {p.stack && <dl class="meta"><dt>Material</dt><dd>{p.stack}</dd></dl>}
+              {p.links.length > 0 && (
+                <ul class="links2">
+                  {p.links.map((l) => <li><a href={l.href}>{l.label} ↗</a></li>)}
+                </ul>
+              )}
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <Fragment set:html={model} />
+
+      <section class="about" id="ueber">
+        <h2 class="sec">ÜBER MICH</h2>
+        <p style="margin-top:24px">Ich habe Sport in Köln studiert und sechs Jahre an einer Grundschule unterrichtet, zuletzt mit Fachleitung Sport. 2021 bin ich in die Entwicklung gewechselt, weil mich das Lösen von Problemen mehr gereizt hat.</p>
+        <p>Heute verantworte ich Features von der ersten Skizze bis zum Deployment. Aus der Schule geblieben ist, dass ich komplizierte Dinge verständlich erklären kann. In meiner Freizeit fahre ich lange Strecken Rad.</p>
+      </section>
+
+      <section class="contact" id="kontakt">
+        <h2 class="sec">KONTAKT</h2>
+        <p style="margin:24px 0 0"><a class="mail" href="mailto:c-mueller87@live.de">c-mueller87@live.de</a></p>
+        <p class="place">Köln · <a href="https://github.com/alohacyclist">github.com/alohacyclist</a></p>
+      </section>
+    </main>
+  </div>
+  <script src="../scripts/rider.js"></script>
+</Base>

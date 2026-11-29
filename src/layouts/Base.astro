@@ -1,0 +1,73 @@
+---
+import '@fontsource/bricolage-grotesque/latin-400.css';
+import '@fontsource/bricolage-grotesque/latin-600.css';
+import '@fontsource/bricolage-grotesque/latin-800.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-500.css';
+import '../styles/global.css';
+import accentPre from '../scripts/accent-pre.js?raw';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const {
+  title,
+  description = 'Christian Müller, Fullstack-Entwickler in Köln. Projekte rund um Sport, Messung und Software.',
+} = Astro.props;
+const home = Astro.url.pathname === '/';
+---
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <meta name="theme-color" content="#0F1114">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:type" content="website">
+  <script is:inline set:html={accentPre}></script>
+</head>
+<body>
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a class="brand" href="/">alohacyclist</a>
+    <div class="right">
+      <ul>
+        <li><a href={home ? '#projekte' : '/#projekte'}>Projekte</a></li>
+        <li><a href={home ? '#ueber' : '/#ueber'}>Über mich</a></li>
+        <li><a href={home ? '#kontakt' : '/#kontakt'}>Kontakt</a></li>
+      </ul>
+      <button type="button" class="dice" id="btnDice" aria-label="Akzentfarbe würfeln"><i aria-hidden="true"></i>Farbe</button>
+    </div>
+  </nav>
+
+  <slot />
+
+  <footer class="foot">
+    <span>alohacyclist.de · Köln</span>
+    <nav aria-label="Rechtliches">
+      <a href="/impressum/">Impressum</a>
+      <a href="/datenschutz/">Datenschutz</a>
+    </nav>
+  </footer>
+
+  <script>
+    /* Würfel-Knopf auf Unterseiten ohne 3D-Szene: nur die Farbe der Seite wechseln */
+    if (!document.getElementById('gl')) {
+      const btn = document.getElementById('btnDice');
+      const acc = (window as any).alohaAccent;
+      btn?.addEventListener('click', () => {
+        let i;
+        do { i = Math.floor(Math.random() * acc.palette.length); } while (i === acc.index);
+        acc.index = i;
+        document.documentElement.style.setProperty('--accent', acc.palette[i][1]);
+        try { localStorage.setItem('aloha-accent', acc.palette[i][0]); sessionStorage.setItem('aloha-accent-now', String(i)); } catch (e) {}
+      });
+    }
+  </script>
+</body>
+</html>
