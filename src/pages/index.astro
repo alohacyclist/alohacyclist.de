@@ -154,7 +154,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
               <p class="st">{p.status}</p>
               <h3>{p.title}</h3>
               <p>{p.text}</p>
-              {p.stack && <dl class="meta"><dt>Material</dt><dd>{p.stack}</dd></dl>}
+              {p.stack && <dl class="meta"><dt>Stack</dt><dd>{p.stack}</dd></dl>}
               {p.links.length > 0 && (
                 <ul class="links2">
                   {p.links.map((l) => <li><a href={l.href}>{l.label} ↗</a></li>)}
