@@ -111,7 +111,8 @@ const SEGS = [
   { name: 'Koppenberg', km: 0.583, gain: 63, surf: 'pflaster', kom: [98, 'T. Pogačar', '06.04.2025'] },
   { name: 'Paterberg', km: 0.378, gain: 45, surf: 'pflaster', kom: null },
   { name: 'Oude Kwaremont', km: 1.48, gain: 64, surf: 'pflaster', kom: [169, 'T. Pogačar', '06.04.2025'] },
-  { name: 'Wald von Arenberg', km: 2.3, gain: 0, surf: 'pflaster', kom: null },
+  /* gain ist die Nettohöhe für die mittlere Steigung (hier leicht bergab), up die angezeigten Höhenmeter */
+  { name: 'Wald von Arenberg', km: 2.2, gain: -22, up: 12, surf: 'pflaster', kom: [166, 'T. Mazzone', 'Abruf 29.11.2026'] },
   { name: 'Carrefour de l’Arbre', km: 1.97, gain: 2, surf: 'pflaster', kom: [168, '', 'Abruf 29.11.2026'] },
   { name: 'Montmartre', km: 1.1, gain: 65, surf: 'pflaster', kom: null },
 ];
@@ -593,7 +594,7 @@ function perf() {
   $('segCell').hidden = $('komCell').hidden = !seg;
   if (seg) {
     set($('segT'), clock2(time));
-    set($('segTSub'), de(seg.km, seg.km < 3 ? 2 : 1) + ' km · ' + seg.gain + ' Hm · ' + de(seg.grade, 1) + ' %');
+    set($('segTSub'), de(seg.km, seg.km < 3 ? 2 : 1) + ' km · ' + (seg.up ?? seg.gain) + ' Hm · ' + de(seg.grade, 1) + ' %');
     if (seg.kom) {
       const diff = time - seg.kom[0];
       set($('komT'), clock2(seg.kom[0])); set($('komDiff'), (diff >= 0 ? '+' : '−') + clock2(Math.abs(diff)));
