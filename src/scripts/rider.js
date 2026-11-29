@@ -740,3 +740,56 @@ requestAnimationFrame(frame);
 
 /* Sprung zu den Quellen klappt die erste Liste am Seitenende auf */
 for (const a of document.querySelectorAll('a[href="#modell"]')) a.addEventListener('click', () => { const d = document.querySelector('#modell details'); if (d) d.open = true; });
+
+/* ---------- Reglerfenster: am Desktop frei verschiebbar, mobil als Blatt am unteren Rand ---------- */
+{
+  const panel = $('panel'), openBtn = $('panelOpen'), head = $('panelHead'), wide = matchMedia('(min-width:960px)');
+  const tabs = [...panel.querySelectorAll('[role=tab]')];
+  const load = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
+  const save = (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* ohne Speicher bleibt es beim Standard */ } };
+  let at = null, grab = null;
+  try { at = JSON.parse(load('alohaPanel')); } catch { at = null; }
+  function place() {
+    if (!wide.matches || !at) { panel.style.left = panel.style.top = panel.style.bottom = ''; return; }
+    const x = clamp(at.x, 8, Math.max(8, innerWidth - panel.offsetWidth - 8)), y = clamp(at.y, 64, Math.max(64, innerHeight - panel.offsetHeight - 8));
+    panel.style.left = x + 'px'; panel.style.top = y + 'px'; panel.style.bottom = 'auto';
+  }
+  function show(open, focus) {
+    panel.hidden = !open; openBtn.setAttribute('aria-expanded', String(open)); save('alohaPanelOpen', open ? '1' : '0');
+    if (open) { place(); if (focus) tabs.find(t => t.getAttribute('aria-selected') === 'true').focus(); } else if (focus) openBtn.focus();
+  }
+  function pick(tab, focus) {
+    for (const t of tabs) { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; $(t.getAttribute('aria-controls')).hidden = !on; }
+    if (focus) tab.focus();
+    if (!panel.hidden) place();
+  }
+  openBtn.addEventListener('click', () => show(panel.hidden, true));
+  $('panelClose').addEventListener('click', () => show(false, true));
+  panel.addEventListener('keydown', e => { if (e.key === 'Escape') show(false, true); });
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => pick(t, false));
+    t.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault(); pick(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+    });
+  });
+  /* Ziehen an der Kopfzeile, nur am Desktop */
+  head.addEventListener('pointerdown', e => {
+    if (!wide.matches || e.target.closest('button')) return;
+    const r = panel.getBoundingClientRect(); grab = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+    head.setPointerCapture(e.pointerId); head.classList.add('dragging');
+  });
+  head.addEventListener('pointermove', e => { if (grab) { at = { x: e.clientX - grab.dx, y: e.clientY - grab.dy }; place(); } });
+  const drop = () => { if (!grab) return; grab = null; head.classList.remove('dragging'); save('alohaPanel', JSON.stringify(at)); };
+  head.addEventListener('pointerup', drop); head.addEventListener('pointercancel', drop);
+  /* Pfeiltasten verschieben das Fenster, wenn die Kopfzeile den Fokus hat */
+  head.tabIndex = 0;
+  head.addEventListener('keydown', e => {
+    const d = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[e.key];
+    if (!d || !wide.matches || e.target !== head) return;
+    e.preventDefault(); const r = panel.getBoundingClientRect(); at = { x: r.left + d[0], y: r.top + d[1] }; place(); save('alohaPanel', JSON.stringify(at));
+  });
+  addEventListener('resize', () => { if (!panel.hidden) place(); });
+  wide.addEventListener('change', () => { if (!panel.hidden) place(); });
+  if (load('alohaPanelOpen') === '1') show(true, false);
+}

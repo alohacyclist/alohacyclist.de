@@ -111,34 +111,47 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <div class="s" id="komSub">–</div>
           </div>
         </div>
-        <details class="tune" id="tune" name="hud">
-          <summary>Fahrer einstellen</summary>
-          <div class="sliders">
-            <div class="sl"><label for="pw">Leistung <output id="pwVal" for="pw"></output></label><input type="range" id="pw" min="0" max="1000" step="1" value="277"></div>
-            <div class="sl"><label for="wkgIn">relativ <output id="wkgVal" for="wkgIn"></output></label><input type="range" id="wkgIn" min="0.5" max="8" step="0.1" value="2.7"></div>
-            <div class="sl"><label for="mass">Gewicht <output id="massVal" for="mass"></output></label><input type="range" id="mass" min="50" max="110" step="1" value="75"></div>
-            <div class="sl"><label for="cad">Kadenz <output id="cadVal" for="cad"></output></label><input type="range" id="cad" min="60" max="120" step="1" value="85"></div>
-            <div class="sl"><label for="pos">Position <output id="posVal" for="pos"></output></label><input type="range" id="pos" min="0" max="1" step="1" value="0"></div>
-            <div class="sl"><label for="saddle">Sattel <output id="saddleOut" for="saddle"></output></label><input type="range" id="saddle" min="68" max="77" step="0.5" value="73.5"></div>
-            <div class="sl"><label for="grade">Steigung <output id="gradeVal" for="grade"></output></label><input type="range" id="grade" min="-5" max="25" step="0.5" value="0"></div>
-            <div class="sl"><label for="surf">Boden <output id="surfVal" for="surf"></output></label><input type="range" id="surf" min="0" max="4" step="1" value="0"></div>
-            <div class="sl"><label for="bar">Druck <output id="barVal" for="bar"></output></label><input type="range" id="bar" min="3" max="8" step="0.1" value="6"></div>
-            <div class="sl"><label for="wind">Wind <output id="windVal" for="wind"></output></label><input type="range" id="wind" min="0" max="40" step="1" value="0"></div>
-            <div class="sl"><label for="windDir">Richtung <output id="dirVal" for="windDir"></output></label><input type="range" id="windDir" min="0" max="345" step="15" value="0"></div>
-            <div class="sl"><label for="grp">Gruppe <output id="grpVal" for="grp"></output></label><input type="range" id="grp" min="0" max="4" step="1" value="0"></div>
-            <div class="sl"><label for="place">Platz <output id="placeVal" for="place"></output></label><input type="range" id="place" min="1" max="4" step="1" value="2"></div>
-            <div class="sl"><label for="gap">Abstand <output id="gapVal" for="gap"></output></label><input type="range" id="gap" min="0" max="1000" step="1" value="155"></div>
-            <div class="sl wide"><label for="seg">Strecke <output id="segVal" for="seg"></output></label><input type="range" id="seg" min="0" max="14" step="1" value="0"></div>
-          </div>
-          <p class="assume"><span id="assume"></span> · <a href="#modell">Modell und Quellen</a></p>
-        </details>
-        <details class="tune" id="srcFold" name="hud">
+        <button type="button" class="openp" id="panelOpen" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Fahrer einstellen</button>
+        <details class="tune" id="srcFold">
           <summary>Quellen zu dieser Einstellung</summary>
           <dl class="src srcnow" id="srcNow"></dl>
           <p class="assume"><a href="#modell">Alle Quellen und Annahmen</a></p>
         </details>
       </div>
     </aside>
+    <div class="panel" id="panel" role="dialog" aria-label="Fahrer einstellen" hidden>
+      <div class="phead" id="panelHead">
+        <span class="ptitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg>Fahrer einstellen</span>
+        <button type="button" id="panelClose" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="ptabs" role="tablist" aria-label="Reglergruppen">
+        <button type="button" role="tab" id="tab-fahrer" aria-controls="grp-fahrer" aria-selected="true">Fahrer</button>
+        <button type="button" role="tab" id="tab-strecke" aria-controls="grp-strecke" aria-selected="false" tabindex="-1">Strecke</button>
+        <button type="button" role="tab" id="tab-wind" aria-controls="grp-wind" aria-selected="false" tabindex="-1">Wind und Gruppe</button>
+      </div>
+      <div class="sliders" role="tabpanel" id="grp-fahrer" aria-labelledby="tab-fahrer">
+        <div class="sl"><label for="pw">Leistung <output id="pwVal" for="pw"></output></label><input type="range" id="pw" min="0" max="1000" step="1" value="277"></div>
+        <div class="sl"><label for="wkgIn">relativ <output id="wkgVal" for="wkgIn"></output></label><input type="range" id="wkgIn" min="0.5" max="8" step="0.1" value="2.7"></div>
+        <div class="sl"><label for="mass">Gewicht <output id="massVal" for="mass"></output></label><input type="range" id="mass" min="50" max="110" step="1" value="75"></div>
+        <div class="sl"><label for="cad">Kadenz <output id="cadVal" for="cad"></output></label><input type="range" id="cad" min="60" max="120" step="1" value="85"></div>
+        <div class="sl"><label for="pos">Position <output id="posVal" for="pos"></output></label><input type="range" id="pos" min="0" max="1" step="1" value="0"></div>
+        <div class="sl"><label for="saddle">Sattel <output id="saddleOut" for="saddle"></output></label><input type="range" id="saddle" min="68" max="77" step="0.5" value="73.5"></div>
+      </div>
+      <div class="sliders" role="tabpanel" id="grp-strecke" aria-labelledby="tab-strecke" hidden>
+        <div class="sl wide"><label for="seg">Strecke <output id="segVal" for="seg"></output></label><input type="range" id="seg" min="0" max="14" step="1" value="0"></div>
+        <div class="sl"><label for="grade">Steigung <output id="gradeVal" for="grade"></output></label><input type="range" id="grade" min="-5" max="25" step="0.5" value="0"></div>
+        <div class="sl"><label for="surf">Boden <output id="surfVal" for="surf"></output></label><input type="range" id="surf" min="0" max="4" step="1" value="0"></div>
+        <div class="sl"><label for="bar">Druck <output id="barVal" for="bar"></output></label><input type="range" id="bar" min="3" max="8" step="0.1" value="6"></div>
+      </div>
+      <div class="sliders" role="tabpanel" id="grp-wind" aria-labelledby="tab-wind" hidden>
+        <div class="sl"><label for="wind">Wind <output id="windVal" for="wind"></output></label><input type="range" id="wind" min="0" max="40" step="1" value="0"></div>
+        <div class="sl"><label for="windDir">Richtung <output id="dirVal" for="windDir"></output></label><input type="range" id="windDir" min="0" max="345" step="15" value="0"></div>
+        <div class="sl"><label for="grp">Gruppe <output id="grpVal" for="grp"></output></label><input type="range" id="grp" min="0" max="4" step="1" value="0"></div>
+        <div class="sl"><label for="place">Platz <output id="placeVal" for="place"></output></label><input type="range" id="place" min="1" max="4" step="1" value="2"></div>
+        <div class="sl"><label for="gap">Abstand <output id="gapVal" for="gap"></output></label><input type="range" id="gap" min="0" max="1000" step="1" value="155"></div>
+      </div>
+      <p class="assume"><span id="assume"></span> · <a href="#modell">Modell und Quellen</a></p>
+    </div>
 
     <main class="copy" id="top">
       <header class="intro">
