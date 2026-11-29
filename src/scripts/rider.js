@@ -550,7 +550,6 @@ function range() {
   E.kneeSub.classList.toggle('off', !ok);
   set(E.out, de(saddleH * 100, 1) + ' cm');
 }
-let segText = '';
 function perf() {
   const seg = SEGS[ride.seg];
   const paved = seg && seg.surf === 'pflaster';
@@ -562,7 +561,7 @@ function perf() {
   const kj = ride.power * 3.6, r10 = x => Math.round(x / 10) * 10, kmh = ride.v * 3.6;
   set(E.spd, de(kmh, 1));
   const vam = ride.v * Math.sin(Math.atan(effGrade / 100)) * 3600, time = seg ? seg.km * 1000 / Math.max(ride.v, 0.05) : 0;
-  set(E.spdSub, seg ? 'Zeit ' + clock2(time) : effGrade > 0 ? 'VAM ' + r10(vam) + ' m/h' : 'Entfaltung ' + de(ride.v / (ride.cad / 60), 1) + ' m');
+  set(E.spdSub, effGrade > 0 ? 'VAM ' + r10(vam) + ' m/h' : 'Entfaltung ' + de(ride.v / (ride.cad / 60), 1) + ' m');
   set(E.wkg, de(ride.power / ride.mass, 2));
   const saved = Math.round(powerAt(ride.v, total, effGrade, cda, crr, wx, wy, rho, kv) - ride.power);
   set(E.wkgSub, draft !== 1 ? (saved >= 0 ? 'spart ' + saved : 'kostet ' + (-saved)) + ' W ggü. solo' : ride.power + ' W bei ' + ride.mass + ' kg');
@@ -589,16 +588,17 @@ function perf() {
   set($('gapTagVal'), V ? de(ride.gap, ride.gap === 2.64 ? 2 : 1) + ' m · ' + Math.round(draft * 100) + ' % Luftwiderstand' : '–');
   set($('segVal'), seg ? seg.name : 'freie Fahrt');
 
-  /* Strecke: Zeit bei gleichmäßiger Fahrt über die mittlere Steigung, daneben die Strava-Bestzeit */
-  let txt = '';
+  /* Strecke: Zeit bei gleichmäßiger Fahrt über die mittlere Steigung, daneben die Strava-Bestzeit als eigene Kacheln */
+  $('segCell').hidden = $('komCell').hidden = !seg;
   if (seg) {
-    txt = de(seg.km, seg.km < 3 ? 2 : 1) + ' km · ' + seg.gain + ' Hm · ' + de(seg.grade, 1) + ' % · deine Zeit <b>' + clock2(time) + '</b>';
+    set($('segT'), clock2(time));
+    set($('segTSub'), de(seg.km, seg.km < 3 ? 2 : 1) + ' km · ' + seg.gain + ' Hm · ' + de(seg.grade, 1) + ' %');
     if (seg.kom) {
       const diff = time - seg.kom[0];
-      txt += ' · KOM ' + clock2(seg.kom[0]) + (seg.kom[1] ? ' ' + seg.kom[1] : '') + ' (' + seg.kom[2] + ') · ' + (diff >= 0 ? '+' : '−') + clock2(Math.abs(diff));
-    } else txt += ' · KOM-Zeit nicht verifiziert';
+      set($('komT'), clock2(seg.kom[0])); set($('komDiff'), (diff >= 0 ? '+' : '−') + clock2(Math.abs(diff)));
+      set($('komSub'), (seg.kom[1] ? seg.kom[1] + ' · ' : '') + seg.kom[2]);
+    } else { set($('komT'), '–'); set($('komDiff'), ''); set($('komSub'), 'nicht verifiziert'); }
   }
-  if (txt !== segText) { segText = txt; $('segOut').innerHTML = txt; }
 
   const warn = [];
   if (draft !== 1 && ride.wind > 0 && ride.windDir % 180 !== 0) warn.push('Windschatten ist nur für Wind von vorn oder hinten belegt');

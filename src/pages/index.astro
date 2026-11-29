@@ -88,6 +88,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <div class="v"><span id="kneeNow">–</span><small>°</small></div>
             <div class="s" id="kneeSub">–</div>
           </div>
+          <div class="cell segcell" id="segCell" hidden>
+            <div class="k">Deine Zeit</div>
+            <div class="v"><span id="segT">–</span></div>
+            <div class="s" id="segTSub">–</div>
+          </div>
+          <div class="cell segcell" id="komCell" hidden>
+            <div class="k">Strava-KOM</div>
+            <div class="v"><span id="komT">–</span> <small id="komDiff"></small></div>
+            <div class="s" id="komSub">–</div>
+          </div>
         </div>
         <details class="tune" id="tune">
           <summary>Fahrer einstellen</summary>
@@ -108,7 +118,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <div class="sl"><label for="gap">Abstand <output id="gapVal" for="gap"></output></label><input type="range" id="gap" min="0" max="1000" step="1" value="155"></div>
             <div class="sl wide"><label for="seg">Strecke <output id="segVal" for="seg"></output></label><input type="range" id="seg" min="0" max="14" step="1" value="0"></div>
           </div>
-          <p class="assume segout" id="segOut"></p>
           <p class="assume"><span id="assume"></span> · <a href="#modell">Modell und Quellen</a></p>
           <div class="acts">
             <button type="button" id="btnPlay">Pause</button>

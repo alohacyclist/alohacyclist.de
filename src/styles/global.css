@@ -156,9 +156,8 @@ input[type=range]:disabled{opacity:.35}
 .legal p,.legal address{margin:0 0 12px;font-style:normal}
 .assume .off{color:var(--warn)}
 
-.segout{color:var(--ink);font-family:var(--mono);font-variant-numeric:tabular-nums}
-.segout:empty{display:none}
-.segout b{color:var(--accent);font-weight:500}
 .sl output{overflow:hidden;text-overflow:ellipsis;min-width:0}
 h3.sec{margin:40px 0 0;padding:12px 0 0;border-top:1px solid var(--rule);font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:.06em;color:var(--ink)}
 .sl.wide{grid-column:span 2}
+.segcell #segT{color:var(--accent)}
+@media (max-width:959px){.segcell{grid-column:span 2}.segcell .s{display:block;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
