@@ -154,3 +154,4 @@ input[type=range]:disabled{opacity:.35}
 .legal h1{margin:0 0 28px;font-weight:800;font-size:clamp(36px,5vw,56px);letter-spacing:-.03em}
 .legal h2{margin:32px 0 8px;font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:.06em;color:var(--accent)}
 .legal p,.legal address{margin:0 0 12px;font-style:normal}
+.assume .off{color:var(--warn)}

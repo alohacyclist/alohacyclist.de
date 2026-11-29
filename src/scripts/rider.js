@@ -20,7 +20,12 @@ const GROUND = RA[1] - WHEEL;
 const BIKE_KG = 8, RHO = 1.225, CHAIN = 0.97698, GRAV = 9.81;
 /* Bruttowirkungsgrad trainierter Radfahrer: 20,4 % und 21,9 % als Gruppenmittel (Horowitz et al. 1994) */
 const GE_LO = 0.204, GE_HI = 0.219;
-const ride = { power: 200, mass: 75, grade: 0, cad: 85, pos: 'hoods', wind: 0, windDir: 0, surface: 'glatt', bar: 6, v: 0 };
+const ride = { power: 200, mass: 75, grade: 0, cad: 85, pos: 'hoods', wind: 0, windDir: 0, surface: 'glatt', bar: 6, group: 1, place: 2, v: 0 };
+/* Windschatten: Anteil des Luftwiderstands gegenüber der Solofahrt je Platz in einer Reihe von vier Fahrern.
+   Feldmessung im Velodrom (Mannschaftsverfolgung): 4 %, 42 %, 48 % und 47 % weniger auf Platz 1 bis 4. */
+const DRAFT = { 4: [0.96, 0.58, 0.52, 0.53] };
+const draftOf = () => (ride.group > 1 ? DRAFT[ride.group][ride.place - 1] : 1);
+const PITCH = 1.9;  /* Abstand von Tretlager zu Tretlager in der Reihe, nur für die Darstellung */
 /* Luftwiderstandsfläche aus dem Windkanal: aufrecht 0,32 m², Unterlenker 0,26 m² (Kyle & Burke, nach Crouch et al. 2017, Tab. 4) */
 const CDA = { hoods: 0.32, drops: 0.26 };
 const lerp3 = (a, b, c, p) => (p < 0.5 ? a + (b - a) * p * 2 : b + (c - b) * (p - 0.5) * 2);
@@ -36,14 +41,14 @@ const sliderOf = p => Math.round(1000 * Math.sqrt((clamp(p, P_MIN, P_MAX) - P_MI
 const SHAKE = { glatt: 0, asphalt: 0.0006, fein: 0.002, grob: 0.0035 };  /* nur Optik, kein Messwert */
 const crrOf = (surface, bar) => SURF[surface] ?? 0.1071 * Math.pow(bar * 100, -0.477);
 /* Wind: wx bläst der Fahrt entgegen, wy quer dazu. Bremskraft = ½·ρ·CdA·u·(v + wx) mit Scheinwind u (Isvan 2015, konstantes CdA) */
+function powerAt(v, total, gradePct, cda, crr, wx, wy) {
+  const th = Math.atan(gradePct / 100), inline = v + wx, u = Math.hypot(inline, wy);
+  /* Hangabtrieb und Rollen + Luft + Lagerreibung der Laufräder (0,091 + 0,0087 · v) */
+  return v * (total * GRAV * (Math.sin(th) + crr * Math.cos(th)) + 0.5 * RHO * cda * u * inline + 0.091 + 0.0087 * v) / CHAIN;
+}
 function speedFor(power, total, gradePct, cda, crr, wx, wy) {
-  const th = Math.atan(gradePct / 100), A = total * GRAV * (Math.sin(th) + crr * Math.cos(th)), B = 0.5 * RHO * cda;
   let lo = 0, hi = 70;
-  for (let i = 0; i < 50; i++) {
-    const v = (lo + hi) / 2, inline = v + wx, u = Math.hypot(inline, wy);
-    /* Lagerreibung der Laufräder: (0,091 + 0,0087 · v) · v */
-    if (v * (A + B * u * inline + 0.091 + 0.0087 * v) / CHAIN < power) lo = v; else hi = v;
-  }
+  for (let i = 0; i < 50; i++) { const v = (lo + hi) / 2; if (powerAt(v, total, gradePct, cda, crr, wx, wy) < power) lo = v; else hi = v; }
   return (lo + hi) / 2;
 }
 
@@ -82,7 +87,7 @@ const TARGET = new THREE.Vector3(0.09, 0.52, 0), RADIUS = 1.1;
 let dist = 5, dpr = 1;
 
 /* Farben stehen in veränderlichen Feldern, damit Szene und Akzent im laufenden Bild wechseln können. */
-const COL = { rider: [0, 0, 0], arc: [0, 0, 0], bike: [0, 0, 0], thin: [0, 0, 0], ground: [0, 0, 0], flash: [1, 1, 1] };
+const COL = { rider: [0, 0, 0], arc: [0, 0, 0], bike: [0, 0, 0], thin: [0, 0, 0], ground: [0, 0, 0], flash: [1, 1, 1], pack: [0, 0, 0], packBike: [0, 0, 0], packThin: [0, 0, 0] };
 const setCol = (arr, c) => { arr[0] = c.r; arr[1] = c.g; arr[2] = c.b; };
 
 /* ---------- Aufbau: erst die Keypoints, dann das Skelett, dann das Rad vom Tretlager aus ---------- */
@@ -92,7 +97,7 @@ const intro = { active: !reduce, t: 0 };
 /* Liniengruppe mit festem Puffer; jedes Bild werden alle Segmente neu hineingeschrieben. */
 class Layer {
   constructor(cap, width, opacity, mode, lag, gap = 0) {
-    this.cap = cap; this.mode = mode; this.lag = lag; this.gap = gap; this.n = 0;
+    this.cap = cap; this.mode = mode; this.lag = lag; this.gap = gap; this.n = 0; this.ox = 0;
     this.geo = new LineSegmentsGeometry();
     this.geo.setPositions(new Float32Array(cap * 6));
     this.geo.setColors(new Float32Array(cap * 6));
@@ -123,7 +128,7 @@ class Layer {
       if (u < 1) { const e = 1 - (1 - u) * (1 - u); bx = ax + (bx - ax) * e; by = ay + (by - ay) * e; bz = az + (bz - az) * e; flash = 1; }
       else flash = Math.max(0, 1 - (intro.t - delay - GROW) / 0.5);
     }
-    p[o] = ax; p[o + 1] = ay; p[o + 2] = az; p[o + 3] = bx; p[o + 4] = by; p[o + 5] = bz;
+    p[o] = ax + this.ox; p[o + 1] = ay; p[o + 2] = az; p[o + 3] = bx + this.ox; p[o + 4] = by; p[o + 5] = bz;
     const w = flash * 0.8, f = COL.flash;
     const r = c[0] * bright, g = c[1] * bright, b = c[2] * bright;
     q[o] = q[o + 3] = r + (f[0] - r) * w; q[o + 1] = q[o + 4] = g + (f[1] - g) * w; q[o + 2] = q[o + 5] = b + (f[2] - b) * w;
@@ -135,15 +140,17 @@ const ground = new Layer(60, 1, 0.9, null, 0);
 const thin = new Layer(260, 1, 0.95, 'radial', 1.6);
 const bike = new Layer(200, 1.8, 1, 'radial', 1.45);
 const rider = new Layer(90, 2.6, 1, 'seq', 0.75, 0.02);
+/* Mitfahrer in der Gruppe: eigene Liniengruppen ohne Aufbau-Animation */
+const packThin = new Layer(420, 1, 0, null, 0), packBike = new Layer(400, 1.5, 0, null, 0), packBody = new Layer(170, 2.2, 0, null, 0);
 const glowMat = new LineMaterial({ linewidth: 9, vertexColors: true, transparent: true, opacity: 0.14, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending });
 const glow = new LineSegments2(rider.geo, glowMat); glow.frustumCulled = false;
-[ground.mesh, thin.mesh, bike.mesh, glow, rider.mesh].forEach((m, i) => { m.renderOrder = i + 1; rig.add(m); });
-const lineMats = [ground.mat, thin.mat, bike.mat, rider.mat, glowMat];
+[ground.mesh, packThin.mesh, packBike.mesh, packBody.mesh, thin.mesh, bike.mesh, glow, rider.mesh].forEach((m, i) => { m.renderOrder = i + 1; rig.add(m); });
+const lineMats = [ground.mat, packThin.mat, packBike.mat, packBody.mat, thin.mat, bike.mat, rider.mat, glowMat];
 
 /* Keypoints wie bei MoveNet: 17 Punkte */
 const kpGeo = new THREE.SphereGeometry(0.017, 12, 8);
 const kpMat = new THREE.MeshBasicMaterial({ color: '#FFFFFF', depthTest: false, transparent: true });
-const kps = Array.from({ length: 17 }, () => { const m = new THREE.Mesh(kpGeo, kpMat); m.renderOrder = 7; rig.add(m); return m; });
+const kps = Array.from({ length: 17 }, () => { const m = new THREE.Mesh(kpGeo, kpMat); m.renderOrder = 10; rig.add(m); return m; });
 const KP_ORDER = [0, 1, 2, 3, 4, 5, 11, 6, 12, 7, 13, 8, 14, 9, 15, 10, 16];
 const KP_RANK = new Array(17); KP_ORDER.forEach((k, r) => { KP_RANK[k] = r; });
 const kpAt = i => 0.1 + KP_RANK[i] * 0.04;
@@ -156,12 +163,13 @@ const headEdges = new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(0.1, 0))
 const PAL = window.alohaAccent.palette;
 let accentIdx = window.alohaAccent.index;
 setCol(COL.bike, new THREE.Color('#A6ABB5')); setCol(COL.thin, new THREE.Color('#5A606B')); setCol(COL.ground, new THREE.Color('#30343C'));
+setCol(COL.packBike, new THREE.Color('#7C818B')); setCol(COL.packThin, new THREE.Color('#474C55'));
 const WHITE = new THREE.Color('#FFFFFF');
 function applyAccent(i) {
   accentIdx = i;
   const [name, hex] = PAL[i], a = new THREE.Color(hex);
   root.style.setProperty('--accent', hex);
-  setCol(COL.rider, a); setCol(COL.arc, a.clone().lerp(WHITE, 0.55));
+  setCol(COL.rider, a); setCol(COL.arc, a.clone().lerp(WHITE, 0.55)); setCol(COL.pack, a.clone().lerp(new THREE.Color('#8A8F99'), 0.6));
   $('btnDice').setAttribute('aria-label', 'Akzentfarbe würfeln, aktuell ' + name);
   window.alohaAccent.index = i;
   try { localStorage.setItem('aloha-accent', name); sessionStorage.setItem('aloha-accent-now', String(i)); } catch (e) {}
@@ -170,6 +178,7 @@ $('btnDice').addEventListener('click', () => { let i; do { i = Math.floor(Math.r
 
 /* ---------- Szene je Bild ---------- */
 let saddleH = 0.735, crank = 1.15, wheel = 0, road = 0, spin = 0, playing = !reduce, posNow = 0.5;
+let zoomX = 0.09, zoomR = 1.1, packIn = 0, sinHalf = 0.24;
 const knee3 = new THREE.Vector3(), wind3 = new THREE.Vector3();
 let kneeAngle = 0;
 
@@ -178,24 +187,11 @@ function circle(L, cx, cy, z, r, n, c, rot = 0) {
   for (let i = 1; i <= n; i++) { const a = rot + i / n * TAU, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a); L.seg(px, py, z, x, y, z, c); px = x; py = y; }
 }
 
-function build() {
+/* Ein Fahrer samt Rad; self = der eigene Fahrer mit Keypoints, Winkelbogen und Messpunkt am Knie */
+function drawRider(Lb, Lt, Lr, cb, ct, cr, ca, self) {
   const h = saddleH, sx = -0.284 * h, sy = 0.959 * h;
-  ground.begin(); thin.begin(); bike.begin(); rider.begin();
-
-  /* Boden: Randlinien und Marken, die mit der Fahrgeschwindigkeit nach hinten laufen */
-  const gIn = intro.active ? smooth(1.2, 3.0, intro.t) : 1;
-  for (const z of [-0.55, 0.55]) for (let i = 0; i < 12; i++) {
-    const x0 = -2.4 + i * 0.4, m = (x0 + 0.2) / 2.4;
-    ground.seg(x0, GROUND, z, x0 + 0.4, GROUND, z, COL.ground, (1 - m * m) * gIn);
-  }
-  for (let k = 0; k < 9; k++) {
-    const x = ((((k * 0.6 - road) % 5.4) + 5.4) % 5.4) - 2.7, f = (1 - (x / 2.7) ** 2) * gIn;
-    ground.seg(x, GROUND, -0.55, x, GROUND, -0.38, COL.ground, f * 1.5);
-    ground.seg(x, GROUND, 0.38, x, GROUND, 0.55, COL.ground, f * 1.5);
-  }
-
   /* Rahmen */
-  const B = (a, za, b, zb) => bike.seg(a[0], a[1], za, b[0], b[1], zb, COL.bike);
+  const B = (a, za, b, zb) => Lb.seg(a[0], a[1], za, b[0], b[1], zb, cb);
   const O = [0, 0];
   B(O, 0, ST, 0); B(ST, 0, HT, 0); B(HB, 0, O, 0); B(HT, 0, HB, 0);
   for (const s of [-1, 1]) { B(O, s * 0.035, RA, s * 0.065); B(ST, s * 0.012, RA, s * 0.065); B(HB, s * 0.05, FA, s * 0.05); }
@@ -208,41 +204,44 @@ function build() {
 
   /* Laufräder, Antrieb */
   for (const ax of [RA, FA]) {
-    circle(bike, ax[0], ax[1], 0, WHEEL, 36, COL.bike);
-    circle(thin, ax[0], ax[1], 0, WHEEL - 0.03, 30, COL.thin);
-    circle(thin, ax[0], ax[1], 0, 0.022, 8, COL.thin);
-    for (let i = 0; i < 6; i++) { const a = -wheel + i / 6 * TAU; thin.seg(ax[0], ax[1], 0, ax[0] + (WHEEL - 0.03) * Math.cos(a), ax[1] + (WHEEL - 0.03) * Math.sin(a), 0, COL.thin); }
+    circle(Lb, ax[0], ax[1], 0, WHEEL, 36, cb);
+    circle(Lt, ax[0], ax[1], 0, WHEEL - 0.03, 30, ct);
+    circle(Lt, ax[0], ax[1], 0, 0.022, 8, ct);
+    for (let i = 0; i < 6; i++) { const a = -wheel + i / 6 * TAU; Lt.seg(ax[0], ax[1], 0, ax[0] + (WHEEL - 0.03) * Math.cos(a), ax[1] + (WHEEL - 0.03) * Math.sin(a), 0, ct); }
   }
   const ZC = 0.055;
-  circle(thin, 0, 0, ZC, 0.092, 22, COL.bike, -crank);
-  circle(thin, RA[0], RA[1], ZC, 0.034, 10, COL.bike, -wheel);
-  for (let i = 0; i < 5; i++) { const a = Math.PI / 2 - crank + i / 5 * TAU; thin.seg(0, 0, ZC, 0.092 * Math.cos(a), 0.092 * Math.sin(a), ZC, COL.thin); }
-  thin.seg(0, 0.092, ZC, RA[0], RA[1] + 0.034, ZC, COL.thin); thin.seg(0, -0.092, ZC, RA[0], RA[1] - 0.034, ZC, COL.thin);
-  bike.seg(0, 0, -0.075, 0, 0, 0.075, COL.bike);
+  circle(Lt, 0, 0, ZC, 0.092, 22, cb, -ca);
+  circle(Lt, RA[0], RA[1], ZC, 0.034, 10, cb, -wheel);
+  for (let i = 0; i < 5; i++) { const a = Math.PI / 2 - ca + i / 5 * TAU; Lt.seg(0, 0, ZC, 0.092 * Math.cos(a), 0.092 * Math.sin(a), ZC, ct); }
+  Lt.seg(0, 0.092, ZC, RA[0], RA[1] + 0.034, ZC, ct); Lt.seg(0, -0.092, ZC, RA[0], RA[1] - 0.034, ZC, ct);
+  Lb.seg(0, 0, -0.075, 0, 0, 0.075, cb);
 
   /* Fahrer */
-  const R = legPose(crank, h), Lg = legPose(crank + Math.PI, h), hip = R.hip;
+  const R = legPose(ca, h), Lg = legPose(ca + Math.PI, h), hip = R.hip;
   /* Hände wandern zwischen Bremsgriffen (0,5) und Unterlenker (1); der Oberkörper folgt */
   const HAND = [lerp3(0.475, 0.56, 0.56, posNow), lerp3(0.632, 0.648, 0.505, posNow)], hz = lerp3(0.12, 0.2, 0.2, posNow);
   const sh = joint(hip[0], hip[1], HAND[0], HAND[1], TORSO, lerp3(0.60, 0.585, 0.54, posNow), 1);
   const el = joint(sh[0], sh[1], HAND[0], HAND[1], UPPER, FORE, -1);
   const head = [sh[0] + 0.105, sh[1] + 0.135];
-  const S = (a, za, b, zb) => rider.seg(a[0], a[1], za, b[0], b[1], zb, COL.rider);
+  const S = (a, za, b, zb) => Lr.seg(a[0], a[1], za, b[0], b[1], zb, cr);
   S(sh, -0.185, sh, 0.185); S(hip, -0.085, hip, 0.085); S(sh, 0, [head[0] - 0.035, head[1] - 0.08], 0);
   let k = 5;
   for (const [s, P] of [[1, R], [-1, Lg]]) {
     const cz = s * 0.075;
-    bike.seg(0, 0, cz, P.pedal[0], P.pedal[1], cz, COL.bike);
-    bike.seg(P.pedal[0], P.pedal[1], cz, P.pedal[0], P.pedal[1], s * 0.165, COL.bike);
+    Lb.seg(0, 0, cz, P.pedal[0], P.pedal[1], cz, cb);
+    Lb.seg(P.pedal[0], P.pedal[1], cz, P.pedal[0], P.pedal[1], s * 0.165, cb);
     B(P.p0, s * 0.09, P.p1, s * 0.09); B(P.p0, s * 0.165, P.p1, s * 0.165); B(P.p0, s * 0.09, P.p0, s * 0.165); B(P.p1, s * 0.09, P.p1, s * 0.165);
     S(sh, s * 0.185, hip, s * 0.085);
     S(sh, s * 0.185, el, s * 0.215); S(el, s * 0.215, HAND, s * hz);
     S(hip, s * 0.085, P.knee, s * 0.1); S(P.knee, s * 0.1, P.ankle, s * 0.115);
     S(P.ankle, s * 0.115, P.toe, s * 0.125); S(P.ankle, s * 0.115, P.heel, s * 0.125); S(P.heel, s * 0.125, P.toe, s * 0.125);
-    kps[k++].position.set(sh[0], sh[1], s * 0.185); kps[k++].position.set(el[0], el[1], s * 0.215); kps[k++].position.set(HAND[0], HAND[1], s * hz);
-    kps[k++].position.set(hip[0], hip[1], s * 0.085); kps[k++].position.set(P.knee[0], P.knee[1], s * 0.1); kps[k++].position.set(P.ankle[0], P.ankle[1], s * 0.115);
+    if (self) {
+      kps[k++].position.set(sh[0], sh[1], s * 0.185); kps[k++].position.set(el[0], el[1], s * 0.215); kps[k++].position.set(HAND[0], HAND[1], s * hz);
+      kps[k++].position.set(hip[0], hip[1], s * 0.085); kps[k++].position.set(P.knee[0], P.knee[1], s * 0.1); kps[k++].position.set(P.ankle[0], P.ankle[1], s * 0.115);
+    }
   }
-  for (let i = 0; i < headEdges.length; i += 6) rider.seg(head[0] + headEdges[i], head[1] + headEdges[i + 1], headEdges[i + 2], head[0] + headEdges[i + 3], head[1] + headEdges[i + 4], headEdges[i + 5], COL.rider, 0.8);
+  for (let i = 0; i < headEdges.length; i += 6) Lr.seg(head[0] + headEdges[i], head[1] + headEdges[i + 1], headEdges[i + 2], head[0] + headEdges[i + 3], head[1] + headEdges[i + 4], headEdges[i + 5], cr, 0.8);
+  if (!self) return;
   kps[0].position.set(head[0] + 0.095, head[1] - 0.02, 0);
   kps[1].position.set(head[0] + 0.075, head[1] + 0.025, 0.035); kps[2].position.set(head[0] + 0.075, head[1] + 0.025, -0.035);
   kps[3].position.set(head[0], head[1], 0.095); kps[4].position.set(head[0], head[1], -0.095);
@@ -253,9 +252,38 @@ function build() {
   while (a1 > Math.PI) a1 -= TAU; while (a1 < -Math.PI) a1 += TAU;
   for (let i = 0; i < 10; i++) {
     const u0 = a0 + a1 * i / 10, u1 = a0 + a1 * (i + 1) / 10;
-    rider.seg(kn[0] + 0.085 * Math.cos(u0), kn[1] + 0.085 * Math.sin(u0), 0.1, kn[0] + 0.085 * Math.cos(u1), kn[1] + 0.085 * Math.sin(u1), 0.1, COL.arc, 0.95);
+    Lr.seg(kn[0] + 0.085 * Math.cos(u0), kn[1] + 0.085 * Math.sin(u0), 0.1, kn[0] + 0.085 * Math.cos(u1), kn[1] + 0.085 * Math.sin(u1), 0.1, COL.arc, 0.95);
   }
   knee3.set(kn[0], kn[1], 0.1); kneeAngle = R.angle;
+
+}
+
+function build() {
+  ground.begin(); thin.begin(); bike.begin(); rider.begin(); packThin.begin(); packBike.begin(); packBody.begin();
+
+  /* Boden: Randlinien und Marken, die mit der Fahrgeschwindigkeit nach hinten laufen */
+  const gIn = intro.active ? smooth(1.2, 3.0, intro.t) : 1;
+  const gx = zoomX - 0.09, gh = 2.4 + (zoomR - RADIUS), gs = gh / 6, span = 2 * gh + 0.6;
+  for (const z of [-0.55, 0.55]) for (let i = 0; i < 12; i++) {
+    const x0 = gx - gh + i * gs, m = (x0 + gs / 2 - gx) / gh;
+    ground.seg(x0, GROUND, z, x0 + gs, GROUND, z, COL.ground, (1 - m * m) * gIn);
+  }
+  for (let k = 0; k < 9; k++) {
+    const x = ((((k * span / 9 - road) % span) + span) % span) - span / 2, f = (1 - (x / (span / 2)) ** 2) * gIn;
+    ground.seg(gx + x, GROUND, -0.55, gx + x, GROUND, -0.38, COL.ground, f * 1.5);
+    ground.seg(gx + x, GROUND, 0.38, gx + x, GROUND, 0.55, COL.ground, f * 1.5);
+  }
+
+  drawRider(bike, thin, rider, COL.bike, COL.thin, COL.rider, crank, true);
+
+  /* Mitfahrer: Platz 1 fährt vorn, der eigene Fahrer steht im Ursprung */
+  if (ride.group > 1 && packIn > 0.01) {
+    for (let k = 1; k <= ride.group; k++) {
+      if (k === ride.place) continue;
+      packThin.ox = packBike.ox = packBody.ox = (ride.place - k) * PITCH;
+      drawRider(packBike, packThin, packBody, COL.packBike, COL.packThin, COL.pack, crank + k * 1.7, false);
+    }
+  }
 
   /* Windpfeil auf Oberkörperhöhe: zeigt aus der Windrichtung auf den Fahrer, Länge nach Windstärke */
   if (ride.wind > 0) {
@@ -265,7 +293,8 @@ function build() {
     W3(r1 - 0.05, 0.15, r0 + 0.22, 0.15); W3(r1 - 0.05, -0.15, r0 + 0.22, -0.15);
     wind3.set(0.05 + r1 * cx, y, r1 * cz);
   }
-  ground.end(); thin.end(); bike.end(); rider.end();
+  ground.end(); thin.end(); bike.end(); rider.end(); packThin.end(); packBike.end(); packBody.end();
+  packThin.mat.opacity = 0.9 * packIn; packBike.mat.opacity = packIn; packBody.mat.opacity = packIn;
   for (let i = 0; i < 17; i++) {
     const s = intro.active ? pop((intro.t - kpAt(i)) / 0.35) : 1;
     kps[i].visible = s > 0.001; kps[i].scale.setScalar(Math.max(s, 0.001));
@@ -296,6 +325,7 @@ function updateCamera(dt) {
     orbit(velYaw * dt, velPitch * dt);
     const f = Math.exp(-dt * 5); velYaw *= f; velPitch *= f;
   }
+  TARGET.x = zoomX; dist = zoomR / sinHalf;
   camera.position.copy(TARGET).addScaledVector(off, dist);
   camera.lookAt(TARGET);
 }
@@ -324,7 +354,8 @@ function fit() {
   renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
   camera.aspect = w / h;
   const vf = camera.fov * DEG, hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
-  dist = RADIUS / Math.sin(Math.min(vf, hf) / 2);
+  sinHalf = Math.sin(Math.min(vf, hf) / 2);
+  dist = zoomR / sinHalf;
   camera.updateProjectionMatrix();
   for (const m of lineMats) m.resolution.set(w, h);
 }
@@ -345,12 +376,15 @@ function range() {
 function perf() {
   const cda = CDA[ride.pos], crr = crrOf(ride.surface, ride.bar), smooth0 = ride.surface === 'glatt';
   const W = ride.wind / 3.6, wa = ride.windDir * DEG;
-  ride.v = speedFor(ride.power, ride.mass + BIKE_KG, ride.grade, cda, crr, W * Math.cos(wa), W * Math.sin(wa));
+  const draft = draftOf(), wx = W * Math.cos(wa), wy = W * Math.sin(wa), total = ride.mass + BIKE_KG;
+  ride.v = speedFor(ride.power, total, ride.grade, cda * draft, crr, wx, wy);
   const kj = ride.power * 3.6, r10 = x => Math.round(x / 10) * 10;
   set(E.spd, de(ride.v * 3.6, 1));
   const vam = ride.v * Math.sin(Math.atan(ride.grade / 100)) * 3600;
   set(E.spdSub, ride.grade > 0 ? 'VAM ' + r10(vam) + ' m/h' : 'Entfaltung ' + de(ride.v / (ride.cad / 60), 1) + ' m');
-  set(E.wkg, de(ride.power / ride.mass, 2)); set(E.wkgSub, ride.power + ' W bei ' + ride.mass + ' kg');
+  set(E.wkg, de(ride.power / ride.mass, 2)); 
+  const saved = Math.round(powerAt(ride.v, total, ride.grade, cda, crr, wx, wy) - ride.power);
+  set(E.wkgSub, ride.group > 1 ? (saved >= 0 ? 'spart ' + saved : 'kostet ' + (-saved)) + ' W ggü. solo' : ride.power + ' W bei ' + ride.mass + ' kg');
   set(E.kcal, r10(kj / GE_HI / 4.184) + '–' + r10(kj / GE_LO / 4.184)); set(E.kj, String(Math.round(kj)));
   set($('pwVal'), ride.power + ' W'); set($('massVal'), ride.mass + ' kg'); set($('cadVal'), ride.cad + ' rpm');
   set($('wkgVal'), de(ride.power / ride.mass, 1) + ' W/kg'); set($('posVal'), ride.pos === 'drops' ? 'Unterlenker' : 'aufrecht');
@@ -360,7 +394,11 @@ function perf() {
   set($('dirVal'), DIRS[Math.round(ride.windDir / 45) % 8]); set($('windTagVal'), ride.wind + ' km/h');
   $('bar').disabled = !smooth0;
   set($('barVal'), smooth0 ? de(ride.bar, 1) + ' bar' : 'nicht belegt');
-  set($('assume'), 'CdA ' + de(cda, 2) + ' m² · Crr ' + de(crr, 4) + ' · Rad 8 kg · Luft 1,225 kg/m³ · Kette 97,7 %');
+  const side = ride.group > 1 && ride.wind > 0 && ride.windDir % 180 !== 0;
+  set($('grpVal'), ride.group > 1 ? ride.group + 'er-Reihe' : 'solo'); $('place').disabled = ride.group === 1;
+  set($('placeVal'), ride.group > 1 ? ride.place + ' von ' + ride.group : '–');
+  set($('assume'), 'CdA ' + de(cda, 2) + ' m²' + (ride.group > 1 ? ' × ' + de(draft, 2) + ' im Windschatten' : '') + ' · Crr ' + de(crr, 4) + ' · Rad 8 kg · Luft 1,225 kg/m³ · Kette 97,7 %' + (side ? ' · Windschatten ist nur für Wind von vorn oder hinten belegt' : ''));
+  $('assume').classList.toggle('off', side);
 }
 $('saddle').addEventListener('input', e => { saddleH = +e.target.value / 100; range(); });
 for (const [id, key] of [['grade', 'grade'], ['cad', 'cad'], ['wind', 'wind'], ['windDir', 'windDir'], ['bar', 'bar']]) $(id).addEventListener('input', e => { ride[key] = +e.target.value; perf(); });
@@ -369,6 +407,8 @@ const syncWkg = () => { $('wkgIn').value = clamp(ride.power / ride.mass, 0.5, 8)
 $('pw').addEventListener('input', e => { ride.power = powerOf(+e.target.value); syncWkg(); perf(); });
 $('wkgIn').addEventListener('input', e => { ride.power = clamp(Math.round(+e.target.value * ride.mass / 5) * 5, P_MIN, P_MAX); $('pw').value = sliderOf(ride.power); perf(); });
 $('mass').addEventListener('input', e => { ride.mass = +e.target.value; syncWkg(); perf(); });
+$('grp').addEventListener('input', e => { ride.group = +e.target.value ? 4 : 1; perf(); });
+$('place').addEventListener('input', e => { ride.place = +e.target.value; perf(); });
 $('pos').addEventListener('input', e => { ride.pos = +e.target.value ? 'drops' : 'hoods'; perf(); });
 $('surf').addEventListener('input', e => { ride.surface = SURF_KEYS[+e.target.value]; perf(); });
 $('pw').value = sliderOf(ride.power); syncWkg();
@@ -426,6 +466,11 @@ function frame(now) {
     const amp = SHAKE[ride.surface] * spin * Math.min(1, ride.v / 5);
     rig.position.y += amp * (Math.sin(clock * 61) + 0.6 * Math.sin(clock * 97.3 + 1.3)) / 1.6;
   }
+  /* Gruppe: Bild weitet sich auf die ganze Reihe, Mitfahrer blenden ein */
+  const n = ride.group, grp = n > 1 && !intro.active, ez = reduce ? 1 : 1 - Math.exp(-dt * 3);
+  zoomX += ((grp ? (2 * ride.place - n - 1) / 2 * PITCH : 0) + 0.09 - zoomX) * ez;
+  zoomR += ((grp ? RADIUS + (n - 1) * PITCH * 0.45 : RADIUS) - zoomR) * ez;
+  packIn += ((grp ? 1 : 0) - packIn) * ez;
   rig.updateMatrixWorld();
   updateCamera(dt); build();
   renderer.render(scene, camera);

@@ -102,6 +102,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <div class="sl"><label for="bar">Reifendruck <output id="barVal" for="bar"></output></label><input type="range" id="bar" min="3" max="8" step="0.1" value="6"></div>
             <div class="sl"><label for="wind">Wind <output id="windVal" for="wind"></output></label><input type="range" id="wind" min="0" max="40" step="1" value="0"></div>
             <div class="sl"><label for="windDir">Richtung <output id="dirVal" for="windDir"></output></label><input type="range" id="windDir" min="0" max="345" step="15" value="0"></div>
+            <div class="sl"><label for="grp">Gruppe <output id="grpVal" for="grp"></output></label><input type="range" id="grp" min="0" max="1" step="1" value="0"></div>
+            <div class="sl"><label for="place">Platz <output id="placeVal" for="place"></output></label><input type="range" id="place" min="1" max="4" step="1" value="2"></div>
           </div>
           <p class="assume"><span id="assume"></span> · <a href="#modell">Modell und Quellen</a></p>
           <div class="acts">
@@ -118,7 +120,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <p class="eyebrow">KÖLN · FULLSTACK · SEIT 2021</p>
         <h1>Software, die im Sport etwas <em>misst.</em></h1>
         <p class="who">Christian Müller<span>Fullstack-Entwickler, früher Grundschullehrer</span></p>
-        <p class="lede">Ich baue Produkte von der Datenbank bis zur Oberfläche. Der Fahrer berechnet seine Beinbewegung in jedem Bild neu. Gib ihm mehr Watt, Gegenwind oder Schotter und er rechnet Tempo, W/kg und Energieverbrauch aus.</p>
+        <p class="lede">Ich baue Produkte von der Datenbank bis zur Oberfläche. Der Fahrer berechnet seine Beinbewegung in jedem Bild neu. Gib ihm mehr Watt, Gegenwind, Schotter oder eine Gruppe mit Windschatten und er rechnet Tempo, W/kg und Energieverbrauch aus.</p>
         <ul class="links">
           <li><a class="primary" href="#kontakt">Kontakt</a></li>
           <li><a href="https://github.com/alohacyclist">GitHub</a></li>
