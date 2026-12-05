@@ -4,13 +4,15 @@ import model from '../model.html?raw';
 
 const projects = [
   {
-    status: 'RAMPIO · IN DER TESTPHASE',
+    name: 'Rampio',
+    state: 'in der Testphase',
     title: 'Laktatdiagnostik im Browser',
     text: 'Software für Laktattests: Stufentests erfassen, Schwellen nach verschiedenen Modellen vergleichen, Trainingszonen ableiten und Berichte für Athletinnen und Athleten erzeugen. Für Coaches, Labore und alle, die sich selbst testen.',
     links: [{ label: 'rampio.de', href: 'https://rampio.de' }],
   },
   {
-    status: 'ETMAL · BETA',
+    name: 'Etmal',
+    state: 'Beta',
     title: 'Wahl statt Plan',
     text: 'Ein Trainingsbegleiter auf Basis von intervals.icu. Statt eines starren Plans gibt es jeden Tag eine Auswahl an Einheiten für Rad, Laufen oder Schwimmen, dazu eine kürzere Variante. Ich trainiere selbst damit.',
     stack: 'React, Hono, Cloudflare Workers',
@@ -20,21 +22,24 @@ const projects = [
     ],
   },
   {
-    status: 'BACHELORARBEIT · BIKEFIT',
+    name: 'Bachelorarbeit',
+    state: 'BikeFit',
     title: 'Pose Estimation im Browser',
     text: 'Wie genau und wie schnell misst ein quantisiertes MoveNet den Kniewinkel beim Radfahren, direkt im Browser? Gemessen gegen eine Ground Truth aus Tracker. FP16 hielt die Genauigkeit von FP32, INT8 war im WASM-Backend langsamer.',
     stack: 'TensorFlow.js, WebAssembly, MoveNet, Python',
     links: [{ label: 'GitHub', href: 'https://github.com/alohacyclist/BikeFit' }],
   },
   {
-    status: 'ALLTAGSINSTALLATION · LIVE',
+    name: 'Alltagsinstallation',
+    state: 'live',
     title: 'Ein Museum, in dem die KI nur vorschlagen darf',
     text: 'Ein Freund und ich schicken uns regelmäßig Fotos von Dingen, die zufällig wie Kunst aussehen. Daraus wurde ein Museum zum Mitmachen, inspiriert von <a href="https://www.instagram.com/paulusgoerden/" rel="noopener">Paulus Goerden</a>: Foto hochladen, Rahmen auslosen, die anderen deuten. Den Wandtext wählen die Stimmen, nicht die KI.',
     stack: 'React, Supabase, Edge Functions, OpenAI',
     links: [{ label: 'alltagsinstallation.de', href: 'https://alltagsinstallation.de' }],
   },
   {
-    status: 'RIDTIPP · SAISON 2026',
+    name: 'Ridtipp',
+    state: 'Saison 2026',
     title: 'Ein Tippspiel, bei dem die Datenbank die Regeln durchsetzt',
     text: 'Entstanden zur Tour de France 2026 für eine private Runde, später um Vuelta, WM und Il Lombardia erweitert. Fremde Tipps bleiben bis zum Start verdeckt. Das regelt Row Level Security in Postgres, auch ein manipulierter Client sieht vorher nichts.',
     stack: 'React, TypeScript, Supabase, pgTAP',
@@ -44,13 +49,13 @@ const projects = [
     ],
   },
   {
-    status: 'TRADINGAGENTS · LÄUFT LOKAL',
+    name: 'TradingAgents',
+    state: 'läuft lokal',
     title: 'Ein eigener MCP-Server',
     text: 'Entstanden in meinem Projekt zu KI-Agenten in der Geldanlage. Der Server läuft lokal auf meinem Rechner, der Code ist nicht öffentlich.',
     links: [],
   },
 ];
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <Base title="Christian Müller · alohacyclist">
   <div class="shell">
@@ -68,6 +73,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
           <button type="button" class="main" id="panelOpen" aria-expanded="false" aria-controls="panel" aria-label="Fahrer einstellen" title="Fahrer einstellen">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
           </button>
+          <button type="button" id="btnDice" aria-label="Akzentfarbe würfeln" title="Akzentfarbe würfeln">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><circle class="dot" cx="9" cy="9" r="1.2"/><circle class="dot" cx="12" cy="12" r="1.2"/><circle class="dot" cx="15" cy="15" r="1.2"/></svg>
+          </button>
         </div>
         <div class="vbtns" role="group" aria-label="Animation steuern">
           <button type="button" id="btnPlay" aria-label="Pause" title="Pause">
@@ -83,6 +91,39 @@ const pad = (n: number) => String(n).padStart(2, '0');
         </div>
         <p class="fallback" id="fallback">3D-Ansicht lädt …</p>
       </div>
+      <div class="panel" id="panel" role="dialog" aria-label="Fahrer einstellen" hidden>
+        <div class="phead" id="panelHead">
+          <span class="ptitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg>Fahrer einstellen</span>
+          <button type="button" id="panelClose" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="ptabs" role="tablist" aria-label="Reglergruppen">
+          <button type="button" role="tab" id="tab-fahrer" aria-controls="grp-fahrer" aria-selected="true">Fahrer</button>
+          <button type="button" role="tab" id="tab-strecke" aria-controls="grp-strecke" aria-selected="false" tabindex="-1">Strecke</button>
+          <button type="button" role="tab" id="tab-wind" aria-controls="grp-wind" aria-selected="false" tabindex="-1">Wind und Gruppe</button>
+        </div>
+        <div class="sliders" role="tabpanel" id="grp-fahrer" aria-labelledby="tab-fahrer">
+          <div class="sl"><label for="pw">Leistung <output id="pwVal" for="pw"></output></label><input type="range" id="pw" min="0" max="1000" step="1" value="277"></div>
+          <div class="sl"><label for="wkgIn">relativ <output id="wkgVal" for="wkgIn"></output></label><input type="range" id="wkgIn" min="0.5" max="8" step="0.1" value="2.7"></div>
+          <div class="sl"><label for="mass">Gewicht <output id="massVal" for="mass"></output></label><input type="range" id="mass" min="50" max="110" step="1" value="75"></div>
+          <div class="sl"><label for="cad">Kadenz <output id="cadVal" for="cad"></output></label><input type="range" id="cad" min="60" max="120" step="1" value="85"></div>
+          <div class="sl"><label for="pos">Position <output id="posVal" for="pos"></output></label><input type="range" id="pos" min="0" max="1" step="1" value="0"></div>
+          <div class="sl"><label for="saddle">Sattel <output id="saddleOut" for="saddle"></output></label><input type="range" id="saddle" min="68" max="77" step="0.5" value="73.5"></div>
+        </div>
+        <div class="sliders" role="tabpanel" id="grp-strecke" aria-labelledby="tab-strecke" hidden>
+          <div class="sl wide"><label for="seg">Strecke <output id="segVal" for="seg"></output></label><input type="range" id="seg" min="0" max="14" step="1" value="0"></div>
+          <div class="sl"><label for="grade">Steigung <output id="gradeVal" for="grade"></output></label><input type="range" id="grade" min="-5" max="25" step="0.5" value="0"></div>
+          <div class="sl"><label for="surf">Boden <output id="surfVal" for="surf"></output></label><input type="range" id="surf" min="0" max="4" step="1" value="0"></div>
+          <div class="sl"><label for="bar">Druck <output id="barVal" for="bar"></output></label><input type="range" id="bar" min="3" max="8" step="0.1" value="6"></div>
+        </div>
+        <div class="sliders" role="tabpanel" id="grp-wind" aria-labelledby="tab-wind" hidden>
+          <div class="sl"><label for="wind">Wind <output id="windVal" for="wind"></output></label><input type="range" id="wind" min="0" max="40" step="1" value="0"></div>
+          <div class="sl"><label for="windDir">Richtung <output id="dirVal" for="windDir"></output></label><input type="range" id="windDir" min="0" max="345" step="15" value="0"></div>
+          <div class="sl"><label for="grp">Gruppe <output id="grpVal" for="grp"></output></label><input type="range" id="grp" min="0" max="4" step="1" value="0"></div>
+          <div class="sl"><label for="place">Platz <output id="placeVal" for="place"></output></label><input type="range" id="place" min="1" max="4" step="1" value="2"></div>
+          <div class="sl"><label for="gap">Abstand <output id="gapVal" for="gap"></output></label><input type="range" id="gap" min="0" max="1000" step="1" value="155"></div>
+        </div>
+        <p class="assume"><span id="assume"></span> · <a href="#modell">Modell und Quellen</a></p>
+      </div>
       <div class="hud">
         <div class="reads">
           <div class="cell">
@@ -95,7 +136,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <div class="v"><span id="wkg">–</span> <small>W/kg</small></div>
             <div class="s" id="wkgSub">–</div>
           </div>
-          <div class="cell">
+          <div class="cell wide">
             <div class="k">Energie</div>
             <div class="v"><span id="kcal">–</span> <small class="u-wide">kcal/h</small></div>
             <div class="s"><span id="kj">–</span> kJ/h Arbeit</div>
@@ -110,7 +151,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <div class="v"><span id="segT">–</span></div>
             <div class="s" id="segTSub">–</div>
           </div>
-          <div class="cell segcell" id="komCell" hidden>
+          <div class="cell segcell wide" id="komCell" hidden>
             <div class="k">Strava-KOM</div>
             <div class="v"><span id="komT">–</span> <small id="komDiff"></small></div>
             <div class="s" id="komSub">–</div>
@@ -123,44 +164,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
         </details>
       </div>
     </aside>
-    <div class="panel" id="panel" role="dialog" aria-label="Fahrer einstellen" hidden>
-      <div class="phead" id="panelHead">
-        <span class="ptitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg>Fahrer einstellen</span>
-        <button type="button" id="panelClose" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      </div>
-      <div class="ptabs" role="tablist" aria-label="Reglergruppen">
-        <button type="button" role="tab" id="tab-fahrer" aria-controls="grp-fahrer" aria-selected="true">Fahrer</button>
-        <button type="button" role="tab" id="tab-strecke" aria-controls="grp-strecke" aria-selected="false" tabindex="-1">Strecke</button>
-        <button type="button" role="tab" id="tab-wind" aria-controls="grp-wind" aria-selected="false" tabindex="-1">Wind und Gruppe</button>
-      </div>
-      <div class="sliders" role="tabpanel" id="grp-fahrer" aria-labelledby="tab-fahrer">
-        <div class="sl"><label for="pw">Leistung <output id="pwVal" for="pw"></output></label><input type="range" id="pw" min="0" max="1000" step="1" value="277"></div>
-        <div class="sl"><label for="wkgIn">relativ <output id="wkgVal" for="wkgIn"></output></label><input type="range" id="wkgIn" min="0.5" max="8" step="0.1" value="2.7"></div>
-        <div class="sl"><label for="mass">Gewicht <output id="massVal" for="mass"></output></label><input type="range" id="mass" min="50" max="110" step="1" value="75"></div>
-        <div class="sl"><label for="cad">Kadenz <output id="cadVal" for="cad"></output></label><input type="range" id="cad" min="60" max="120" step="1" value="85"></div>
-        <div class="sl"><label for="pos">Position <output id="posVal" for="pos"></output></label><input type="range" id="pos" min="0" max="1" step="1" value="0"></div>
-        <div class="sl"><label for="saddle">Sattel <output id="saddleOut" for="saddle"></output></label><input type="range" id="saddle" min="68" max="77" step="0.5" value="73.5"></div>
-      </div>
-      <div class="sliders" role="tabpanel" id="grp-strecke" aria-labelledby="tab-strecke" hidden>
-        <div class="sl wide"><label for="seg">Strecke <output id="segVal" for="seg"></output></label><input type="range" id="seg" min="0" max="14" step="1" value="0"></div>
-        <div class="sl"><label for="grade">Steigung <output id="gradeVal" for="grade"></output></label><input type="range" id="grade" min="-5" max="25" step="0.5" value="0"></div>
-        <div class="sl"><label for="surf">Boden <output id="surfVal" for="surf"></output></label><input type="range" id="surf" min="0" max="4" step="1" value="0"></div>
-        <div class="sl"><label for="bar">Druck <output id="barVal" for="bar"></output></label><input type="range" id="bar" min="3" max="8" step="0.1" value="6"></div>
-      </div>
-      <div class="sliders" role="tabpanel" id="grp-wind" aria-labelledby="tab-wind" hidden>
-        <div class="sl"><label for="wind">Wind <output id="windVal" for="wind"></output></label><input type="range" id="wind" min="0" max="40" step="1" value="0"></div>
-        <div class="sl"><label for="windDir">Richtung <output id="dirVal" for="windDir"></output></label><input type="range" id="windDir" min="0" max="345" step="15" value="0"></div>
-        <div class="sl"><label for="grp">Gruppe <output id="grpVal" for="grp"></output></label><input type="range" id="grp" min="0" max="4" step="1" value="0"></div>
-        <div class="sl"><label for="place">Platz <output id="placeVal" for="place"></output></label><input type="range" id="place" min="1" max="4" step="1" value="2"></div>
-        <div class="sl"><label for="gap">Abstand <output id="gapVal" for="gap"></output></label><input type="range" id="gap" min="0" max="1000" step="1" value="155"></div>
-      </div>
-      <p class="assume"><span id="assume"></span> · <a href="#modell">Modell und Quellen</a></p>
-    </div>
 
     <main class="copy" id="top">
       <header class="intro">
-        <p class="eyebrow">KÖLN · FULLSTACK · SEIT 2021</p>
-        <h1>Christian <em>Müller</em></h1>
+        <h1>Christian Müller</h1>
         <p class="who">Fullstack-Entwickler</p>
         <p class="lede">Ich baue Produkte von der ersten Idee über das Datenbankmodell bis zur fertigen Oberfläche. Der Fahrer ist ein Beispiel dafür: Er rechnet Tempo, W/kg, Energieverbrauch und Fahrzeit aus Leistung, Gewicht, Wind, Untergrund und Windschatten. Über das Regler-Symbol im Bild schickst du ihn die Alpe d’Huez hoch oder hinter ein Motorrad.</p>
         <ul class="links">
@@ -170,21 +177,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
       </header>
 
       <section id="projekte">
-        <h2 class="sec">PROJEKTE <span>{pad(projects.length)}</span></h2>
-        {projects.map((p, i) => (
+        <h2 class="sec">Projekte</h2>
+        {projects.map((p) => (
           <article class="proj">
-            <div class="no">{pad(i + 1)}</div>
-            <div>
-              <p class="st">{p.status}</p>
-              <h3>{p.title}</h3>
-              <p set:html={p.text} />
-              {p.stack && <dl class="meta"><dt>Stack</dt><dd>{p.stack}</dd></dl>}
-              {p.links.length > 0 && (
-                <ul class="links2">
-                  {p.links.map((l) => <li><a href={l.href}>{l.label} ↗</a></li>)}
-                </ul>
-              )}
-            </div>
+            <p class="st"><b>{p.name}</b> · {p.state}</p>
+            <h3>{p.title}</h3>
+            <p set:html={p.text} />
+            {p.stack && <dl class="meta"><dt>Stack</dt><dd>{p.stack}</dd></dl>}
+            {p.links.length > 0 && (
+              <ul class="links2">
+                {p.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+              </ul>
+            )}
           </article>
         ))}
       </section>
@@ -192,17 +196,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <Fragment set:html={model} />
 
       <section class="about" id="ueber">
-        <h2 class="sec">ÜBER MICH</h2>
-        <p style="margin-top:24px">Ich habe Sport an der Deutschen Sporthochschule Köln studiert und war fünf Jahre lang Grundschullehrer. Während der Corona-Pandemie habe ich gemerkt, wie viel Freude mir das Programmieren und das Lösen von Problemen macht, und bin 2021 in die Entwicklung gewechselt.</p>
+        <h2 class="sec">Über mich</h2>
+        <p>Ich habe Sport an der Deutschen Sporthochschule Köln studiert und war fünf Jahre lang Grundschullehrer. Während der Corona-Pandemie habe ich gemerkt, wie viel Freude mir das Programmieren und das Lösen von Problemen macht, und bin 2021 in die Entwicklung gewechselt.</p>
         <p>Heute verantworte ich Features von der ersten Skizze bis zum Deployment. Ich bin passionierter Radfahrer und liebe einen guten Kaffee aus dem Siebträger.</p>
       </section>
 
       <section class="contact" id="kontakt">
-        <h2 class="sec">KONTAKT</h2>
-        <p style="margin:24px 0 0"><a class="mail" href="mailto:alohacyclist1987@gmail.com">alohacyclist1987@gmail.com</a></p>
+        <h2 class="sec">Kontakt</h2>
+        <p><a class="mail" href="mailto:alohacyclist1987@gmail.com">alohacyclist1987@gmail.com</a></p>
         <p class="place">Köln · <a href="https://github.com/alohacyclist">github.com/alohacyclist</a></p>
       </section>
     </main>
   </div>
-  <script src="../scripts/rider.js"></script>
+  <script src="../scripts/rider/main.js"></script>
 </Base>
