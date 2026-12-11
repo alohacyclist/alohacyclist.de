@@ -92,5 +92,7 @@ export const headEdges = new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(0
 
 /* ---------- Zustand der Szene je Bild ---------- */
 export const sim = { saddleH: 0.735, crank: 1.15, wheel: 0, road: 0, spin: 0, playing: !reduce, posNow: 0.5,
-  zoomX: 0.09, zoomZ: 0, zoomR: 1.1, roadHalf: 0.55, packIn: 0, crowdIn: 0, vehIn: 0, gapNow: 10, airStep: 0, clockNow: 0, kneeAngle: 0 };
+  zoomX: 0.09, zoomZ: 0, zoomR: 1.1, roadHalf: 0.55, packIn: 0, crowdIn: 0, vehIn: 0, gapNow: 10, airStep: 0, clockNow: 0, kneeAngle: 0,
+  /* set by the stages: share of pedalling and rolling, picture margin, size of the keypoints */
+  pedal: 1, roll: 1, fit: 1, points: 1 };
 export const knee3 = new THREE.Vector3(), wind3 = new THREE.Vector3(), gap3 = new THREE.Vector3();

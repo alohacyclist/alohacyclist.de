@@ -239,7 +239,7 @@ function finish() {
   rider.mat.linewidth = rider.width * ws; bike.mat.linewidth = bike.width * ws; glowMat.linewidth = 9 * ws;
   for (let i = 0; i < 17; i++) {
     const s = intro.active ? pop((intro.t - kpAt(i)) / 0.35) : 1;
-    kps[i].visible = s > 0.001; kps[i].scale.setScalar(Math.max(s, 0.001));
+    kps[i].visible = s > 0.001; kps[i].scale.setScalar(Math.max(s * sim.points, 0.001));
   }
 }
 

@@ -8,6 +8,7 @@ import { updateCamera, fit } from './camera.js';
 import { range, perf, hud } from './readouts.js';
 import './controls.js';
 import './panel.js';
+import { tick } from './stages.js';
 
 /* ---------- Schleife ---------- */
 let last = performance.now(), clock = 0, tilt = 0;
@@ -16,7 +17,8 @@ function frame(now) {
   if (intro.active) { intro.t += dt; if (intro.t > INTRO_END) intro.active = false; }
   const want = sim.playing && (!intro.active || intro.t > 2.7) ? 1 : 0;
   sim.spin += (want - sim.spin) * (1 - Math.exp(-dt * 2.5));
-  sim.crank += ride.cad / 60 * TAU * sim.spin * dt; sim.wheel += ride.v / WHEEL * sim.spin * dt; sim.road += ride.v * sim.spin * dt;
+  const rolled = ride.v * sim.spin * sim.roll * dt;
+  sim.crank += ride.cad / 60 * TAU * sim.spin * sim.pedal * dt; sim.wheel += rolled / WHEEL; sim.road += rolled;
   /* Steigung: die Gruppe dreht sich um den Punkt auf der Straße unter dem Tretlager */
   tilt += (Math.atan(eff.grade / 100) - tilt) * (reduce ? 1 : 1 - Math.exp(-dt * 5));
   rig.rotation.z = tilt;
@@ -29,7 +31,7 @@ function frame(now) {
   }
   /* Gruppe, Peloton, Fahrzeug: das Bild weitet sich auf die ganze Formation, die anderen blenden ein */
   const ez = reduce ? 1 : 1 - Math.exp(-dt * 3), on = !intro.active, V = VEH[ride.mode];
-  let tx = 0.09, tz = 0, tr = RADIUS, rw = 0.55;
+  let tx = 0.09, tz = 0, tr = RADIUS * sim.fit, rw = 0.55;
   if (on && ride.mode === 'reihe') { tx += (2 * ride.place - 5) / 2 * PITCH; tr = RADIUS + 3 * PITCH * 0.45; }
   else if (on && ride.mode === 'peloton') {
     const m = PELO[ride.place - 1];
@@ -41,6 +43,7 @@ function frame(now) {
   sim.crowdIn += ((on && ride.mode === 'peloton' ? 1 : 0) - sim.crowdIn) * ez;
   sim.vehIn += ((on && V ? 1 : 0) - sim.vehIn) * ez;
   sim.airStep = dt * sim.spin; sim.clockNow = clock;
+  tick(dt);
   rig.updateMatrixWorld();
   updateCamera(dt); build();
   renderer.render(scene, camera);

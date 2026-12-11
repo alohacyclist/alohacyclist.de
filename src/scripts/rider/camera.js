@@ -1,28 +1,35 @@
 import * as THREE from 'three';
-import { root, DEG, TAU, reduce, clamp } from './util.js';
+import { DEG, reduce, clamp } from './util.js';
 import { view, canvas, renderer, camera, TARGET, lineMats, sim } from './scene.js';
 
-/* ---------- Kamera: Scrollen dreht um eine geneigte Achse, Ziehen verändert den Blickwinkel ---------- */
-const AZ0 = 38 * DEG, EL0 = 24 * DEG, TILT = 18 * DEG, TURN = TAU;
-const AXIS = new THREE.Vector3(-Math.sin(TILT) * Math.sin(AZ0), Math.cos(TILT), -Math.sin(TILT) * Math.cos(AZ0)).normalize();
-const OFF0 = new THREE.Vector3(Math.cos(EL0) * Math.sin(AZ0), Math.sin(EL0), Math.cos(EL0) * Math.cos(AZ0));
+/* ---------- Kamera: jede Etappe kann einen Blickwinkel setzen, Ziehen verändert ihn ---------- */
+const HOME = { az: 38 * DEG, el: 24 * DEG };
 const UP = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3();
-const off = OFF0.clone();
-let applied = 0, velYaw = 0, velPitch = 0, dragging = false, lastX = 0, lastY = 0, lastT = 0;
+const off = new THREE.Vector3();
+const aim = ({ az, el }) => off.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az));
+aim(HOME);
+let home = HOME, goal = null;
+let velYaw = 0, velPitch = 0, dragging = false, lastX = 0, lastY = 0, lastT = 0;
 let dist = 0, dpr = 1, sinHalf = 0.24;
 
-const progress = () => { const max = root.scrollHeight - innerHeight; return max > 0 ? clamp(scrollY / max, 0, 1) : 0; };
+export function setView(angle = HOME) { home = angle; goal = angle; velYaw = velPitch = 0; }
+/* Turns over azimuth and elevation, so the way never leads through the rider */
+function approach(dt) {
+  const k = reduce ? 1 : 1 - Math.exp(-dt * 4);
+  const az = Math.atan2(off.x, off.z), el = Math.asin(clamp(off.y, -1, 1));
+  const dAz = Math.atan2(Math.sin(goal.az - az), Math.cos(goal.az - az)), dEl = goal.el - el;
+  aim({ az: az + dAz * k, el: el + dEl * k });
+  if (Math.abs(dAz) < 0.002 && Math.abs(dEl) < 0.002) goal = null;
+}
 function orbit(yaw, pitch) {
+  goal = null;
   off.applyAxisAngle(UP, yaw);
   const el = Math.asin(clamp(off.y, -1, 1)), d = clamp(el + pitch, -0.42, 1.15) - el;
   if (d) { tmp.crossVectors(UP, off).normalize(); off.applyAxisAngle(tmp, -d); }
   off.normalize();
 }
 export function updateCamera(dt) {
-  /* Der Scroll-Anteil wird als Differenz auf den aktuellen Blickwinkel gedreht.
-     Deshalb läuft die Bewegung nach einem Drag vom gewählten Winkel aus weiter. */
-  const step = (progress() - applied) * (reduce ? 1 : 1 - Math.exp(-dt * 7));
-  if (Math.abs(step) > 1e-7) { off.applyAxisAngle(AXIS, step * TURN); applied += step; }
+  if (goal && !dragging) approach(dt);
   if (!dragging && (Math.abs(velYaw) > 1e-3 || Math.abs(velPitch) > 1e-3)) {
     orbit(velYaw * dt, velPitch * dt);
     const f = Math.exp(-dt * 5); velYaw *= f; velPitch *= f;
@@ -31,7 +38,7 @@ export function updateCamera(dt) {
   camera.position.copy(TARGET).addScaledVector(off, dist);
   camera.lookAt(TARGET);
 }
-export const resetView = () => { off.copy(OFF0).applyAxisAngle(AXIS, applied * TURN); velYaw = velPitch = 0; };
+export const resetView = () => { goal = null; aim(home); velYaw = velPitch = 0; };
 canvas.addEventListener('pointerdown', e => {
   dragging = true; lastX = e.clientX; lastY = e.clientY; lastT = performance.now(); velYaw = velPitch = 0;
   canvas.setPointerCapture(e.pointerId); canvas.classList.add('dragging');

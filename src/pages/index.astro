@@ -1,9 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import model from '../model.html?raw';
+import Profile from '../components/Profile.astro';
+import '../styles/ride.css';
 
 const projects = [
   {
+    id: 'rampio',
     name: 'Rampio',
     state: 'in der Testphase',
     title: 'Laktatdiagnostik im Browser',
@@ -11,6 +14,7 @@ const projects = [
     links: [{ label: 'rampio.de', href: 'https://rampio.de' }],
   },
   {
+    id: 'etmal',
     name: 'Etmal',
     state: 'Beta',
     title: 'Wahl statt Plan',
@@ -22,6 +26,7 @@ const projects = [
     ],
   },
   {
+    id: 'bikefit',
     name: 'Bachelorarbeit',
     state: 'BikeFit',
     title: 'Pose Estimation im Browser',
@@ -30,6 +35,7 @@ const projects = [
     links: [{ label: 'GitHub', href: 'https://github.com/alohacyclist/BikeFit' }],
   },
   {
+    id: 'alltagsinstallation',
     name: 'Alltagsinstallation',
     state: 'live',
     title: 'Ein Museum, in dem die KI nur vorschlagen darf',
@@ -38,6 +44,7 @@ const projects = [
     links: [{ label: 'alltagsinstallation.de', href: 'https://alltagsinstallation.de' }],
   },
   {
+    id: 'ridtipp',
     name: 'Ridtipp',
     state: 'Saison 2026',
     title: 'Ein Tippspiel, bei dem die Datenbank die Regeln durchsetzt',
@@ -49,6 +56,7 @@ const projects = [
     ],
   },
   {
+    id: 'mcp',
     name: 'TradingAgents',
     state: 'läuft lokal',
     title: 'Ein eigener MCP-Server',
@@ -68,7 +76,9 @@ const projects = [
         <div class="tag" id="windTag" aria-hidden="true">Wind <b id="windTagVal">–</b></div>
         <div class="tag" id="gapTag" aria-hidden="true">Abstand <b id="gapTagVal">–</b></div>
         <p class="cap" id="cap" aria-hidden="true"></p>
-        <p class="hint">Ziehen dreht · Scrollen umkreist</p>
+        <p class="hint">Ziehen dreht</p>
+        <p class="wall" id="wall" hidden>Radfahrer als 3D-Drahtmodell</p>
+        <button type="button" class="handback" id="btnStage" hidden>Zurück zur Etappe</button>
         <div class="vbtns left">
           <button type="button" class="main" id="panelOpen" aria-expanded="false" aria-controls="panel" aria-label="Fahrer einstellen" title="Fahrer einstellen">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
@@ -166,47 +176,66 @@ const projects = [
     </aside>
 
     <main class="copy" id="top">
-      <header class="intro">
+      <header class="intro stop" id="start">
         <h1>Christian Müller</h1>
         <p class="who">Fullstack-Entwickler</p>
         <p class="lede">Ich baue Produkte von der ersten Idee über das Datenbankmodell bis zur fertigen Oberfläche. Der Fahrer ist ein Beispiel dafür: Er rechnet Tempo, W/kg, Energieverbrauch und Fahrzeit aus Leistung, Gewicht, Wind, Untergrund und Windschatten. Über das Regler-Symbol im Bild schickst du ihn die Alpe d’Huez hoch oder hinter ein Motorrad.</p>
         <ul class="links">
           <li><a class="primary" href="#kontakt">Kontakt</a></li>
           <li><a href="https://github.com/alohacyclist">GitHub</a></li>
+          <li><a href="#projekte">Direkt zu den Projekten</a></li>
         </ul>
       </header>
 
-      <section id="projekte">
-        <h2 class="sec">Projekte</h2>
-        {projects.map((p) => (
-          <article class="proj">
-            <p class="st"><b>{p.name}</b> · {p.state}</p>
-            <h3>{p.title}</h3>
-            <p set:html={p.text} />
-            {p.stack && <dl class="meta"><dt>Stack</dt><dd>{p.stack}</dd></dl>}
-            {p.links.length > 0 && (
-              <ul class="links2">
-                {p.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-              </ul>
-            )}
-          </article>
-        ))}
-      </section>
-
-      <Fragment set:html={model} />
-
-      <section class="about" id="ueber">
+      <section class="about stop" id="ueber">
         <h2 class="sec">Über mich</h2>
         <p>Ich habe Sport an der Deutschen Sporthochschule Köln studiert und war fünf Jahre lang Grundschullehrer. Während der Corona-Pandemie habe ich gemerkt, wie viel Freude mir das Programmieren und das Lösen von Problemen macht, und bin 2021 in die Entwicklung gewechselt.</p>
         <p>Heute verantworte ich Features von der ersten Skizze bis zum Deployment. Ich bin passionierter Radfahrer und liebe einen guten Kaffee aus dem Siebträger.</p>
       </section>
 
-      <section class="contact" id="kontakt">
+      <section id="projekte">
+        <h2 class="sec">Projekte</h2>
+        {projects.map((p) => (
+          <article class="proj stop" id={p.id}>
+            <div class="body">
+              <p class="st"><b>{p.name}</b> · {p.state}</p>
+              <h3>{p.title}</h3>
+              <p set:html={p.text} />
+              {p.stack && <dl class="meta"><dt>Stack</dt><dd>{p.stack}</dd></dl>}
+              {p.links.length > 0 && (
+                <ul class="links2">
+                  {p.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+                </ul>
+              )}
+              {p.id === 'etmal' && (
+                <div class="choices" role="group" aria-label="Einheit wählen">
+                  {['locker', 'Intervalle', 'kurz'].map((name, i) => (
+                    <button type="button" data-session={name} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>
+                  ))}
+                </div>
+              )}
+              {p.id === 'ridtipp' && (
+                <form class="tip" id="tipForm">
+                  <label for="tipMin">Dein Tipp für die Alpe d’Huez <output id="tipOut" for="tipMin">60 min</output></label>
+                  <input type="range" id="tipMin" min="30" max="90" step="1" value="60">
+                  <button type="submit">Tipp abgeben</button>
+                  <p id="tipResult" role="status"></p>
+                </form>
+              )}
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section class="contact stop" id="kontakt">
         <h2 class="sec">Kontakt</h2>
         <p><a class="mail" href="mailto:alohacyclist1987@gmail.com">alohacyclist1987@gmail.com</a></p>
         <p class="place">Köln · <a href="https://github.com/alohacyclist">github.com/alohacyclist</a></p>
       </section>
+
+      <Fragment set:html={model} />
     </main>
   </div>
+  <Profile />
   <script src="../scripts/rider/main.js"></script>
 </Base>

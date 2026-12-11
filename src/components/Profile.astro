@@ -1,0 +1,26 @@
+---
+import { STAGES, SIGNS, PATH, WIDTH, HEIGHT, xOf, lineAt } from '../scripts/rider/route.js';
+
+const wegmarken = STAGES.findIndex((s) => s.id === 'ueber');
+const signs = SIGNS.map((_, i) => xOf(wegmarken, (i + 0.5) / SIGNS.length));
+const box = `0 0 ${WIDTH} ${HEIGHT}`;
+---
+<nav class="profile" aria-label="Strecke">
+  <p class="here" aria-hidden="true"><b id="hereName">{STAGES[0].label}</b> <span id="sign"></span></p>
+  <div class="plot">
+    <svg viewBox={box} preserveAspectRatio="none" aria-hidden="true">
+      <path d={PATH} />
+      {signs.map((x) => <path class="sign" d={`M${x} ${lineAt(x)} v-12 h6 v5 h-6`} />)}
+    </svg>
+    <svg class="done" id="done" viewBox={box} preserveAspectRatio="none" aria-hidden="true"><path d={PATH} /></svg>
+    <span class="dot" id="dot" aria-hidden="true"></span>
+    <ol>
+      {STAGES.map((s) => (
+        <li style={`flex-grow:${s.w}`}><a href={`#${s.id}`} data-stop={s.id}><span>{s.label}</span></a></li>
+      ))}
+    </ol>
+  </div>
+</nav>
+<script>
+  import '../scripts/rider/profile.js';
+</script>
