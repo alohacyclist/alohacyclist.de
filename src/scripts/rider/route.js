@@ -1,7 +1,7 @@
 /* The ride: one entry per stage, shared by the page markup and the scripts (no DOM access here).
    id = section on the page, w = share of the profile width, line = [position within the stage, height], both 0..1. */
 export const RAMP = [150, 190, 230, 270, 310];  /* watts per step of the Rampio step test */
-export const SIGNS = ['Sporthochschule', '5 Jahre Grundschullehrer', '2021 Wechsel'];
+export const SIGNS = ['Sporthochschule', '5 Jahre Grundschullehrer', '2021 in die Entwicklung'];
 
 const stairs = RAMP.flatMap((_, i) => [[i / RAMP.length, 0.12 + i * 0.13], [(i + 1) / RAMP.length, 0.12 + i * 0.13]]);
 

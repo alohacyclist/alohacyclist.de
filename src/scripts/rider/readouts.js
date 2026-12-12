@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { $, clamp, set, de, clock2 } from './util.js';
 import { legPose } from './pose.js';
-import { ride, eff, solve, SEGS, GE_LO, GE_HI, SURF_KEYS, SURF_NAMES, DIRS, MODES, MODE_NAMES, PELO, VEH, measured, powerAt } from './physics.js';
+import { ride, eff, solve, cadNow, SEGS, GE_LO, GE_HI, SURF_KEYS, SURF_NAMES, DIRS, MODES, MODE_NAMES, PELO, VEH, measured, powerAt } from './physics.js';
 import { view, camera, rig, intro, sim, knee3, wind3, gap3 } from './scene.js';
 
 /* ---------- Anzeigen ---------- */
@@ -16,14 +16,14 @@ export function range() {
 }
 
 const r10 = x => Math.round(x / 10) * 10;
-function writeStrip({ draft, total, cda, crr, wx, wy, rho, kv }) {
-  const kj = ride.power * 3.6;
+function writeStrip({ draft, total, cda, crr, wx, wy, rho, kv, power }) {
+  const kj = power * 3.6;
   set(E.spd, de(ride.v * 3.6, 1));
   const vam = ride.v * Math.sin(Math.atan(eff.grade / 100)) * 3600;
-  set(E.spdSub, eff.grade > 0 ? 'VAM ' + r10(vam) + ' m/h' : 'Entfaltung ' + de(ride.v / (ride.cad / 60), 1) + ' m');
-  set(E.wkg, de(ride.power / ride.mass, 2));
-  const saved = Math.round(powerAt(ride.v, total, eff.grade, cda, crr, wx, wy, rho, kv) - ride.power);
-  set(E.wkgSub, draft !== 1 ? (saved >= 0 ? 'spart ' + saved : 'kostet ' + (-saved)) + ' W ggü. solo' : ride.power + ' W bei ' + ride.mass + ' kg');
+  set(E.spdSub, eff.grade > 0 ? 'VAM ' + r10(vam) + ' m/h' : 'Entfaltung ' + de(ride.v / (cadNow() / 60), 1) + ' m');
+  set(E.wkg, de(power / ride.mass, 2));
+  const saved = Math.round(powerAt(ride.v, total, eff.grade, cda, crr, wx, wy, rho, kv) - power);
+  set(E.wkgSub, draft !== 1 ? (saved >= 0 ? 'spart ' + saved : 'kostet ' + (-saved)) + ' W ggü. solo' : power + ' W bei ' + ride.mass + ' kg');
   set(E.kcal, r10(kj / GE_HI / 4.184) + '–' + r10(kj / GE_LO / 4.184)); set(E.kj, String(Math.round(kj)));
 }
 

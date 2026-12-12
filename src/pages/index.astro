@@ -70,14 +70,15 @@ const projects = [
 
     <aside class="stage" aria-label="3D-Radfahrer mit Messwerten">
       <div class="view" id="view">
-        <canvas id="gl" tabindex="0" aria-label="Radfahrer als 3D-Drahtmodell. Ziehen oder Pfeiltasten links und rechts drehen die Ansicht."></canvas>
+        <canvas id="gl" tabindex="0" aria-label="Radfahrer als 3D-Drahtmodell. Ziehen oder Pfeiltasten links und rechts drehen die Ansicht. Enter tritt an."></canvas>
         <svg class="lead" id="lead" aria-hidden="true"><line id="leadLine"></line><circle id="leadDot" r="5"></circle></svg>
         <div class="tag" id="tag" aria-hidden="true">Knie rechts <b id="tagVal">–</b></div>
         <div class="tag" id="windTag" aria-hidden="true">Wind <b id="windTagVal">–</b></div>
         <div class="tag" id="gapTag" aria-hidden="true">Abstand <b id="gapTagVal">–</b></div>
+        <div class="tag gust" id="gustTag" aria-hidden="true">Gegenwind <b id="gustTagVal">–</b></div>
         <p class="cap" id="cap" aria-hidden="true"></p>
-        <p class="hint">Ziehen dreht</p>
-        <p class="wall" id="wall" hidden>Radfahrer als 3D-Drahtmodell</p>
+        <p class="hint">Ziehen dreht · <span class="pointer">Klick</span><span class="touch">Tippen</span> auf den Fahrer tritt an</p>
+        <p class="wall" id="wall" hidden>Ohne Titel (Fahrer), 2026 · Drahtmodell in WebGL</p>
         <button type="button" class="handback" id="btnStage" hidden>Zurück zur Etappe</button>
         <div class="vbtns left">
           <button type="button" class="main" id="panelOpen" aria-expanded="false" aria-controls="panel" aria-label="Fahrer einstellen" title="Fahrer einstellen">
@@ -141,7 +142,7 @@ const projects = [
             <div class="v"><span id="spd">–</span> <small>km/h</small></div>
             <div class="s" id="spdSub">–</div>
           </div>
-          <div class="cell">
+          <div class="cell power" id="powerCell" tabindex="0" role="slider" aria-label="Leistung" aria-valuemin="50" aria-valuemax="2000" aria-valuenow="200" title="Seitlich ziehen ändert die Leistung">
             <div class="k">Leistung</div>
             <div class="v"><span id="wkg">–</span> <small>W/kg</small></div>
             <div class="s" id="wkgSub">–</div>
@@ -210,7 +211,7 @@ const projects = [
               {p.id === 'etmal' && (
                 <div class="choices" role="group" aria-label="Einheit wählen">
                   {['locker', 'Intervalle', 'kurz'].map((name, i) => (
-                    <button type="button" data-session={name} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>
+                    <button type="button" data-session={name} aria-pressed={i === 0 ? 'true' : 'false'}>{name[0].toUpperCase() + name.slice(1)}</button>
                   ))}
                 </div>
               )}

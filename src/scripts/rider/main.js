@@ -1,6 +1,6 @@
 import { root, TAU, reduce } from './util.js';
 import { WHEEL, FA, GROUND } from './pose.js';
-import { ride, eff, SHAKE, VEH, PITCH, PELO, PEL_ROWS, ROWP, LAT } from './physics.js';
+import { ride, eff, SHAKE, VEH, PITCH, PELO, PEL_ROWS, ROWP, LAT, cadNow } from './physics.js';
 import { renderer, scene, camera, rig, RADIUS, INTRO_END, intro, sim } from './scene.js';
 import './accent.js';
 import { build } from './draw.js';
@@ -9,6 +9,9 @@ import { range, perf, hud } from './readouts.js';
 import './controls.js';
 import './panel.js';
 import { tick } from './stages.js';
+import { drawTrail } from './trail.js';
+import { tickGust } from './gust.js';
+import { tickKick, describePower } from './kick.js';
 
 /* ---------- Schleife ---------- */
 let last = performance.now(), clock = 0, tilt = 0;
@@ -18,7 +21,7 @@ function frame(now) {
   const want = sim.playing && (!intro.active || intro.t > 2.7) ? 1 : 0;
   sim.spin += (want - sim.spin) * (1 - Math.exp(-dt * 2.5));
   const rolled = ride.v * sim.spin * sim.roll * dt;
-  sim.crank += ride.cad / 60 * TAU * sim.spin * sim.pedal * dt; sim.wheel += rolled / WHEEL; sim.road += rolled;
+  sim.crank += cadNow() / 60 * TAU * sim.spin * sim.pedal * dt; sim.wheel += rolled / WHEEL; sim.road += rolled;
   /* Steigung: die Gruppe dreht sich um den Punkt auf der Straße unter dem Tretlager */
   tilt += (Math.atan(eff.grade / 100) - tilt) * (reduce ? 1 : 1 - Math.exp(-dt * 5));
   rig.rotation.z = tilt;
@@ -44,8 +47,10 @@ function frame(now) {
   sim.vehIn += ((on && V ? 1 : 0) - sim.vehIn) * ez;
   sim.airStep = dt * sim.spin; sim.clockNow = clock;
   tick(dt);
+  if (tickGust(dt) | tickKick(dt)) perf();
+  describePower();
   rig.updateMatrixWorld();
-  updateCamera(dt); build();
+  updateCamera(dt); build(); drawTrail();
   renderer.render(scene, camera);
   hud();
   requestAnimationFrame(frame);

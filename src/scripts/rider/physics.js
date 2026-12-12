@@ -103,13 +103,29 @@ export const SEGS = [
 ];
 for (const g of SEGS) if (g) g.grade = 100 * Math.tan(Math.asin(g.gain / (g.km * 1000)));
 
-/* Löst das Fahrmodell für die aktuelle Einstellung: setzt eff und ride.v, gibt die Zwischenwerte für die Anzeigen zurück */
-export function solve() {
+/* Short-lived inputs from the visitor: a gust from the mouse (m/s, positive = headwind) and the sprint share 0..1 */
+export const air = { gust: 0 };
+export const kick = { k: 0 };
+const SPRINT_CAD = 115;
+export const powerNow = () => Math.round(ride.power + (clamp(Math.max(2 * ride.power, 800), ride.power, 1500) - ride.power) * kick.k);
+export const cadNow = () => ride.cad + Math.max(0, SPRINT_CAD - ride.cad) * kick.k;
+
+function setup(calm) {
   const seg = SEGS[ride.seg], paved = seg && seg.surf === 'pflaster';
   eff.grade = seg ? seg.grade : ride.grade; eff.surf = paved ? 'pflaster' : ride.surface;
   const cda = CDA[ride.pos], crr = crrOf(eff.surf, ride.bar), kv = vibOf(eff.surf, ride.bar), rho = seg && seg.alt ? rhoAt(seg.alt) : RHO0;
   const W = ride.wind / 3.6, wa = ride.windDir * DEG;
-  const draft = draftOf(), wx = W * Math.cos(wa), wy = W * Math.sin(wa), total = ride.mass + BIKE_KG;
-  ride.v = speedFor(ride.power, total, eff.grade, cda * draft, crr, wx, wy, rho, kv);
-  return { seg, paved, cda, crr, kv, rho, draft, wx, wy, total };
+  const draft = draftOf(), wx = W * Math.cos(wa) + (calm ? 0 : air.gust), wy = W * Math.sin(wa), total = ride.mass + BIKE_KG;
+  const power = calm ? ride.power : powerNow();
+  return { seg, paved, cda, crr, kv, rho, draft, wx, wy, total, power };
 }
+const speedOf = m => speedFor(m.power, m.total, eff.grade, m.cda * m.draft, m.crr, m.wx, m.wy, m.rho, m.kv);
+
+/* Löst das Fahrmodell für die aktuelle Einstellung: setzt eff und ride.v, gibt die Zwischenwerte für die Anzeigen zurück */
+export function solve() {
+  const m = setup(false);
+  ride.v = speedOf(m);
+  return m;
+}
+/* Speed of the set values alone, without gust and sprint */
+export const calmSpeed = () => speedOf(setup(true));

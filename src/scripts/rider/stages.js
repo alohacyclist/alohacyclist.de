@@ -1,7 +1,7 @@
 /* What the rider does on each stage. A slider in the panel hands control to the visitor until they give it back. */
 import { $, clamp, reduce, set, clock2 } from './util.js';
 import { STAGES, RAMP, SIGNS } from './route.js';
-import { ride, SEGS, MODES, sliderOf } from './physics.js';
+import { ride, SEGS, MODES, sliderOf, calmSpeed } from './physics.js';
 import { view, sim, intro } from './scene.js';
 import { perf, range } from './readouts.js';
 import { setView } from './camera.js';
@@ -43,7 +43,7 @@ const bucket = n => Math.min(n - 1, Math.floor(fraction * n));
 function detail(id) {
   if (id === 'ueber') return { label: SIGNS[bucket(SIGNS.length)] };
   if (id === 'rampio') { const power = RAMP[bucket(RAMP.length)]; return { ride: { power }, label: power + ' W' }; }
-  if (id === 'etmal') return { ride: SESSIONS[session][phase].ride, label: session };
+  if (id === 'etmal') return { ride: SESSIONS[session][phase].ride, label: session[0].toUpperCase() + session.slice(1) };
   return {};
 }
 
@@ -97,8 +97,8 @@ function submitTip(event) {
   event.preventDefault();
   index = RIDTIPP; tipped = true;
   resume();
-  const time = SEGS[ride.seg].km * 1000 / ride.v, off = Math.abs(time - +$('tipMin').value * 60);
-  set($('tipResult'), `Gerechnet: ${clock2(time)} · ${clock2(off)} daneben`);
+  const time = SEGS[ride.seg].km * 1000 / calmSpeed(), off = Math.abs(time - +$('tipMin').value * 60);
+  set($('tipResult'), `Gerechnet: ${clock2(time)} · dein Tipp liegt ${clock2(off)} daneben`);
 }
 
 function runIntervals(dt) {
