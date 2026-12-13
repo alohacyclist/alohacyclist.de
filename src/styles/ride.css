@@ -45,19 +45,10 @@ body:has(.profile) .foot{padding-bottom:calc(20px + var(--prof-h))}
 .hud.parked .reads{visibility:hidden}
 
 .handback{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap}
-.handback[hidden],.wall[hidden]{display:none}
+.handback[hidden]{display:none}
 .view:has(.handback:not([hidden])) .hint{display:none}
 /* seen from the side the knee label lies across the arms */
 .view.measuring .tag{padding:3px 6px 4px;background:var(--bg)}
-/* the frame comes once the rider stands, so the change of scene reads as a step, not a flicker */
-/* exhibit frame: the scene is clipped to its inner edge, so the road does not run through it */
-.view{--ft:50px;--fs:max(12px,6%);--fb:44px;--fw:6px}
-.view::before{content:'';position:absolute;inset:var(--ft) var(--fs) var(--fb);border:var(--fw) double var(--muted);pointer-events:none;opacity:0;transition:opacity .2s}
-.view.exhibit::before{opacity:1;transition:opacity .6s .35s}
-#gl{clip-path:inset(0);transition:clip-path .2s}
-.view.exhibit #gl{clip-path:inset(calc(var(--ft) + var(--fw)) calc(var(--fs) + var(--fw)) calc(var(--fb) + var(--fw)));transition:clip-path .6s .35s}
-.view.exhibit .tag,.view.exhibit .lead,.view.exhibit .hint{display:none}
-.wall{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);margin:0;padding:5px 12px;border:1px solid var(--muted);background:var(--bg);font:14px/1.2 var(--cond);white-space:nowrap;pointer-events:none}
 
 /* Panel: the view's rarely used actions */
 .pacts{display:flex;flex-wrap:wrap;gap:8px;padding:2px 16px 8px}
@@ -90,7 +81,6 @@ h3.sec.more{margin:0 0 28px;color:var(--muted)}
 @media (max-width:959px){
   /* names do not fit side by side: the current one is shown above the line */
   .plot a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .view{--ft:42px;--fs:10px;--fb:36px;--fw:4px}
   :root{--prof-h:40px}
   .profile{--line-top:15px;--line-h:18px}
   .here{top:2px}
@@ -100,11 +90,9 @@ h3.sec.more{margin:0 0 28px;color:var(--muted)}
   .strip .view{height:var(--strip-h)}
   .strip .stage{margin-bottom:calc(var(--view-h) - var(--strip-h))}
   .live.strip .station{top:calc(var(--nav) + var(--stage-h) - var(--view-h) + var(--strip-h) + 20px)}
-  .strip .view{--ft:8px;--fb:34px}
   .strip .view .hint,.strip .view .cap{display:none}
   /* the sheet sits inside the stage's stacking context, so the profile would cover its last row */
   .stage>.panel{bottom:var(--prof-h)}
-  .wall{bottom:6px;font-size:12.5px}
   .handback{bottom:6px;padding:5px 12px;font-size:13px}
   /* one row: the stage must not grow, or the text below jumps */
   .hud.race .reads{grid-template-columns:repeat(4,minmax(0,1fr))}

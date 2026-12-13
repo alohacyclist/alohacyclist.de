@@ -212,6 +212,6 @@ h3.sec{margin:40px 0 0;font-family:var(--cond);font-weight:600;font-size:20px;co
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .vbtns button,.stage,.stage .view,.view::before,.view.exhibit::before,#gl,.view.exhibit #gl{transition:none}
+  .vbtns button,.stage,.stage .view{transition:none}
   .vbtns .main.pulse::before,.vbtns .main.pulse::after{display:none}
 }

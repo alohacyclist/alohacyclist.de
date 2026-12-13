@@ -10,7 +10,7 @@ import { drawExtras } from './extras.js';
 
 const BASE = { power: 200, mass: 75, grade: 0, cad: 85, pos: 'hoods', wind: 0, windDir: 0, surface: 'glatt', bar: 6, mode: 'solo', place: 2, gap: 10, seg: 0 };
 const SADDLE = 0.735;
-const SIDE = { az: 0, el: 0.03 }, FRAMED = { az: 0.3, el: 0.12 };
+const SIDE = { az: 0, el: 0.03 };
 
 /* still = no pedalling and no rolling; view = camera angle (default if missing) */
 const SCENES = {
@@ -19,7 +19,7 @@ const SCENES = {
   rampio: { ride: { cad: 90 } },
   etmal: {},
   bikefit: { ride: { power: 150, cad: 60 }, view: SIDE, guide: true, points: 1.5 },
-  alltagsinstallation: { view: FRAMED, exhibit: true, still: true, fit: 1.4 },
+  alltagsinstallation: { still: true },
   ridtipp: { ride: { power: 250, seg: 1, surface: 'asphalt' } },
   kontakt: { still: true, finish: true },
 };
@@ -52,12 +52,10 @@ function syncControls() {
   for (const [id, value] of Object.entries(values)) $(id).value = value;
 }
 
-/* Everything around the physics: frame, wall text, hidden time, camera */
+/* Everything around the physics: hidden time, camera */
 function dress(id) {
   const scene = manual ? {} : SCENES[id];
-  view.classList.toggle('exhibit', !!scene.exhibit);
   view.classList.toggle('measuring', !!scene.guide);
-  $('wall').hidden = !scene.exhibit;
   $('btnStage').hidden = !manual;
   const hud = document.querySelector('.hud');
   hud.classList.toggle('veiled', !manual && id === 'ridtipp' && !tipped);
