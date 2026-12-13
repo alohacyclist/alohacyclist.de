@@ -46,6 +46,7 @@ body:has(.profile) .foot{padding-bottom:calc(20px + var(--prof-h))}
 
 .handback{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap}
 .handback[hidden],.wall[hidden]{display:none}
+.view:has(.handback:not([hidden])) .hint{display:none}
 /* seen from the side the knee label lies across the arms */
 .view.measuring .tag{padding:3px 6px 4px;background:var(--bg)}
 .view.exhibit::before{content:'';position:absolute;inset:50px max(12px,6%) 44px;border:6px double var(--muted);pointer-events:none}
