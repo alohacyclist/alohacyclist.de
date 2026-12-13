@@ -66,14 +66,22 @@ function drawParticles(dt) {
   layer.end();
 }
 
+/* a gust lasts a fraction of a second: the label keeps its strongest value long enough to be read */
+const HOLD = 2000;
+let seen = -Infinity, peak = 0, side = 0;
 function showTag() {
-  const kmh = Math.round(Math.abs(air.gust) * 3.6), on = kmh >= 3 && !!mouse.at;
-  tag.classList.toggle('on', on);
-  if (!on) return;
-  set(tag.firstChild, air.gust > 0 ? 'Gegenwind ' : 'Rückenwind ');
-  set($('gustTagVal'), kmh + ' km/h');
-  const x = clamp(mouse.x + 16, 6, view.clientWidth - tag.offsetWidth - 6), y = clamp(mouse.y - 30, 48, view.clientHeight - 30);
-  tag.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  const kmh = Math.round(Math.abs(air.gust) * 3.6), d = Math.sign(air.gust), now = performance.now();
+  if (kmh >= 3 && mouse.at) {
+    if (now - seen >= HOLD || d !== side || kmh >= peak) {
+      peak = kmh; side = d;
+      set(tag.firstChild, d > 0 ? 'Gegenwind ' : 'Rückenwind ');
+      set($('gustTagVal'), kmh + ' km/h');
+    }
+    seen = now;
+    const x = clamp(mouse.x + 16, 6, view.clientWidth - tag.offsetWidth - 6), y = clamp(mouse.y - 30, 48, view.clientHeight - 30);
+    tag.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  }
+  tag.classList.toggle('on', now - seen < HOLD);
 }
 
 /* Returns true while the gust changes the figures */
