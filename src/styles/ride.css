@@ -96,7 +96,7 @@ body:has(.profile) .foot{padding-bottom:calc(20px + var(--prof-h))}
 #gl.sprint{cursor:pointer}
 .hint .touch{display:none}
 @media (hover:none){.hint .pointer{display:none}.hint .touch{display:inline}}
-.cell.power{cursor:ew-resize;touch-action:pan-y;user-select:none;border-radius:2px}
+.cell.power{cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:2px}
 .cell.power:hover .v,.cell.power.dragging .v{text-decoration:underline dotted var(--muted);text-underline-offset:5px}
 .cell.power:focus-visible{outline:1px solid var(--accent);outline-offset:4px}
 
