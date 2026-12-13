@@ -73,7 +73,7 @@ body:has(.profile) .foot{padding-bottom:calc(20px + var(--prof-h))}
   /* one row: the stage must not grow, or the text below jumps */
   .hud.race .reads{grid-template-columns:repeat(4,minmax(0,1fr))}
   .hud.race .segcell{grid-column:auto}
-  .hud.race .reads .cell:nth-child(3),.hud.race .reads .cell:nth-child(4),.hud.race .segcell .s,.hud.race #komDiff{display:none}
+  .hud.race .reads .cell:nth-child(3),.hud.race .segcell .s,.hud.race #komDiff{display:none}
 }
 
 @media (min-width:960px){

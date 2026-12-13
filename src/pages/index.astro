@@ -81,7 +81,7 @@ const projects = [
       <div class="view" id="view">
         <canvas id="gl" tabindex="0" aria-label="Radfahrer als 3D-Drahtmodell. Ziehen oder Pfeiltasten links und rechts drehen die Ansicht. Enter tritt an."></canvas>
         <svg class="lead" id="lead" aria-hidden="true"><line id="leadLine"></line><circle id="leadDot" r="5"></circle></svg>
-        <div class="tag" id="tag" aria-hidden="true">Knie rechts <b id="tagVal">–</b></div>
+        <div class="tag knee" id="tag" aria-hidden="true">Knie rechts <b id="tagVal">–</b><small id="kneeSub">–</small></div>
         <div class="tag" id="windTag" aria-hidden="true">Wind <b id="windTagVal">–</b></div>
         <div class="tag" id="gapTag" aria-hidden="true">Abstand <b id="gapTagVal">–</b></div>
         <div class="tag gust" id="gustTag" aria-hidden="true">Gegenwind <b id="gustTagVal">–</b></div>
@@ -168,11 +168,6 @@ const projects = [
             <div class="k">Energie</div>
             <div class="v"><span id="kcal">–</span> <small class="u-wide">kcal/h</small></div>
             <div class="s"><span id="kj">–</span> kJ/h Arbeit</div>
-          </div>
-          <div class="cell">
-            <div class="k">Kniewinkel</div>
-            <div class="v"><span id="kneeNow">–</span><small>°</small></div>
-            <div class="s" id="kneeSub">–</div>
           </div>
           <div class="cell segcell" id="segCell" hidden>
             <div class="k">Deine Zeit</div>

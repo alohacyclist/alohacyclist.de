@@ -39,6 +39,8 @@ a:hover{text-decoration-color:var(--ink)}
 .lead circle{fill:none;stroke:var(--accent);stroke-width:1}
 .tag{position:absolute;left:0;top:0;pointer-events:none;font-family:var(--cond);font-size:14px;line-height:1;white-space:nowrap;color:var(--muted);padding:0 0 4px;border-bottom:1px solid var(--accent);text-shadow:0 0 2px var(--bg),0 0 8px var(--bg)}
 .tag b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.tag.knee small{display:block;margin-top:4px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tag.knee small.off{color:var(--ink)}
 .cap,.hint{position:absolute;bottom:10px;margin:0;pointer-events:none;font-family:var(--cond);font-size:13.5px;line-height:1.2;color:var(--muted)}
 .cap{left:16px;color:var(--ink)}
 .hint{right:16px}
@@ -64,8 +66,8 @@ a:hover{text-decoration-color:var(--ink)}
 
 /* Instrumentenleiste: eine Zeile Messwerte unter einer Haarlinie, keine Kästen */
 .hud{grid-row:2;grid-column:1/-1;container-type:inline-size;border-top:1px solid var(--rule);font-family:var(--cond)}
-/* Energie zeigt eine Spanne und braucht die breiteste Spalte, der Kniewinkel die schmalste */
-.reads{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.6fr) minmax(0,.8fr);gap:10px 14px;padding:10px 16px 6px}
+/* Energie zeigt eine Spanne und braucht die breiteste Spalte */
+.reads{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.6fr);gap:10px 14px;padding:10px 16px 6px}
 .cell{min-width:0}
 .cell[hidden]{display:none}
 .cell .k{font-size:13px;line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -75,7 +77,7 @@ a:hover{text-decoration-color:var(--ink)}
 .cell .s{font-size:13px;line-height:1.25;color:var(--muted);font-variant-numeric:tabular-nums;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
 .cell .s.off,.assume .off{color:var(--ink)}
 .cell .u-wide{display:none}
-.segcell{grid-column:span 2}
+.segcell.wide{grid-column:span 2}
 @container (min-width:640px){
   .reads{display:flex;gap:22px;padding:16px 24px 8px}
   .cell{flex:1 1 0}

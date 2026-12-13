@@ -5,7 +5,7 @@ import { ride, eff, solve, cadNow, SEGS, GE_LO, GE_HI, SURF_KEYS, SURF_NAMES, DI
 import { view, camera, rig, intro, sim, knee3, wind3, gap3 } from './scene.js';
 
 /* ---------- Anzeigen ---------- */
-const E = { now: $('kneeNow'), kneeSub: $('kneeSub'), spd: $('spd'), spdSub: $('spdSub'), wkg: $('wkg'), wkgSub: $('wkgSub'), kcal: $('kcal'), kj: $('kj'),
+const E = { kneeSub: $('kneeSub'), spd: $('spd'), spdSub: $('spdSub'), wkg: $('wkg'), wkgSub: $('wkgSub'), kcal: $('kcal'), kj: $('kj'),
   tag: $('tag'), tagVal: $('tagVal'), lead: $('lead'), line: $('leadLine'), dot: $('leadDot'), cap: $('cap'), out: $('saddleOut') };
 export function range() {
   /* Kniebeugung am unteren Totpunkt; Richtbereich dynamisch 30–40° */
@@ -106,7 +106,7 @@ export function perf() {
 
 const tmp = new THREE.Vector3();
 export function hud() {
-  set(E.now, sim.kneeAngle.toFixed(0)); set(E.tagVal, de(sim.kneeAngle, 1) + '°');
+  set(E.tagVal, de(sim.kneeAngle, 1) + '°');
   let cap = '';
   if (intro.active) {
     const t = intro.t;
@@ -116,7 +116,9 @@ export function hud() {
   }
   set(E.cap, cap);
   const show = !intro.active || intro.t > 2.5;
-  E.tag.classList.toggle('on', show); E.lead.classList.toggle('on', show);
+  /* the knee angle is read off a standing crank: shown once paused, and all along on the BikeFit stage */
+  const knee = show && (!sim.playing || view.classList.contains('measuring'));
+  E.tag.classList.toggle('on', knee); E.lead.classList.toggle('on', knee);
   const showWind = show && ride.wind > 0;
   $('windTag').classList.toggle('on', showWind);
   if (showWind) {
@@ -133,12 +135,12 @@ export function hud() {
     const x = clamp((tmp.x * 0.5 + 0.5) * w - gt.offsetWidth / 2, 6, w - gt.offsetWidth - 6), y = clamp((-tmp.y * 0.5 + 0.5) * h + 10, 48, h - 30);
     gt.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
   }
-  if (show) {
+  if (knee) {
     tmp.copy(knee3).applyMatrix4(rig.matrixWorld).project(camera);
     const w = view.clientWidth, h = view.clientHeight, x = (tmp.x * 0.5 + 0.5) * w, y = (-tmp.y * 0.5 + 0.5) * h;
-    const tw = E.tag.offsetWidth, tx = clamp(x + 34, 6, w - tw - 6), ty = clamp(y - 58, 48, h - 30);
+    const tw = E.tag.offsetWidth, th = E.tag.offsetHeight, tx = clamp(x + 34, 6, w - tw - 6), ty = clamp(y - 36 - th, 48, h - th - 8);
     E.tag.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px)`;
     E.dot.setAttribute('cx', x); E.dot.setAttribute('cy', y);
-    E.line.setAttribute('x1', x + 4); E.line.setAttribute('y1', y - 4); E.line.setAttribute('x2', tx); E.line.setAttribute('y2', ty + 22);
+    E.line.setAttribute('x1', x + 4); E.line.setAttribute('y1', y - 4); E.line.setAttribute('x2', tx); E.line.setAttribute('y2', ty + th);
   }
 }
