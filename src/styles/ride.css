@@ -87,3 +87,33 @@ body:has(.profile) .foot{padding-bottom:calc(20px + var(--prof-h))}
 .cell.power{cursor:ew-resize;touch-action:pan-y;user-select:none;border-radius:2px}
 .cell.power:hover .v,.cell.power.dragging .v{text-decoration:underline dotted var(--muted);text-underline-offset:5px}
 .cell.power:focus-visible{outline:1px solid var(--accent);outline-offset:4px}
+
+/* Bauabschnitt 4: Bilder der Live-Seiten, Projektschild */
+.shot{display:block;margin-top:28px;border:1px solid var(--rule);line-height:0}
+.shot img{display:block;width:100%;height:auto}
+.shot:hover{border-color:var(--muted)}
+.shot.phone{width:min(280px,72%);border-radius:18px;overflow:hidden}
+.plate{position:absolute;top:12px;left:104px;max-width:calc(100% - 240px);pointer-events:none;font-family:var(--cond);line-height:1.15;text-shadow:0 0 2px var(--bg),0 0 8px var(--bg)}
+.plate p{margin:0;display:grid;gap:3px}
+.plate p[hidden]{display:none}
+.plate b{font-weight:600;font-size:19px;color:var(--ink)}
+.plate span{font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate .pstate:not(:last-child)::after{content:' · '}
+.plate a{pointer-events:auto;color:var(--muted)}
+.plate a:hover{color:var(--ink)}
+@media (max-width:959px){
+  .plate{top:8px;left:90px;max-width:calc(100% - 210px)}
+  .plate b{font-size:16px}
+  .plate span{font-size:12px}
+  .plate .pstate{display:none}
+}
+/* Rampio: text and image stay together while the step test runs; the image fills what the viewport leaves */
+@media (min-width:960px) and (prefers-reduced-motion:no-preference){
+  .live .copy #rampio .body{display:flex;flex-direction:column;height:calc(100svh - var(--nav) - 48px - var(--prof-h))}
+  .live .copy #rampio .shot{flex:1 1 0;min-height:140px;overflow:hidden}
+  .live .copy #rampio .shot img{height:100%;object-fit:cover;object-position:top}
+}
+/* phone: the sticky Rampio text would hide its image under the stage */
+@media (prefers-reduced-motion:no-preference) and (max-width:959px) and (min-height:700px){
+  .live .copy #rampio .body{position:static}
+}

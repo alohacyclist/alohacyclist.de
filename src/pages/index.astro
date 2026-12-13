@@ -2,11 +2,17 @@
 import Base from '../layouts/Base.astro';
 import model from '../model.html?raw';
 import Profile from '../components/Profile.astro';
+import { Image } from 'astro:assets';
 import '../styles/ride.css';
+import shotRampio from '../assets/projects/rampio.png';
+import shotEtmal from '../assets/projects/etmal.png';
+import shotAlltag from '../assets/projects/alltagsinstallation.jpg';
+import shotRidtipp from '../assets/projects/ridtipp.png';
 
 const projects = [
   {
     id: 'rampio',
+    shot: { src: shotRampio, kind: 'desk', alt: 'Startseite von rampio.de' },
     name: 'Rampio',
     state: 'in der Testphase',
     title: 'Laktatdiagnostik im Browser',
@@ -15,6 +21,7 @@ const projects = [
   },
   {
     id: 'etmal',
+    shot: { src: shotEtmal, kind: 'desk', alt: 'Startseite von etmal.coach' },
     name: 'Etmal',
     state: 'Beta',
     title: 'Wahl statt Plan',
@@ -36,6 +43,7 @@ const projects = [
   },
   {
     id: 'alltagsinstallation',
+    shot: { src: shotAlltag, kind: 'phone', alt: 'Rundgang auf alltagsinstallation.de am Handy' },
     name: 'Alltagsinstallation',
     state: 'live',
     title: 'Ein Museum, in dem die KI nur vorschlagen darf',
@@ -45,6 +53,7 @@ const projects = [
   },
   {
     id: 'ridtipp',
+    shot: { src: shotRidtipp, kind: 'phone', alt: 'Etappen der Tour de France 2026 auf ridtipp.xyz am Handy' },
     name: 'Ridtipp',
     state: 'Saison 2026',
     title: 'Ein Tippspiel, bei dem die Datenbank die Regeln durchsetzt',
@@ -80,6 +89,14 @@ const projects = [
         <p class="hint">Ziehen dreht · <span class="pointer">Klick</span><span class="touch">Tippen</span> auf den Fahrer tritt an</p>
         <p class="wall" id="wall" hidden>Ohne Titel (Fahrer), 2026 · Drahtmodell in WebGL</p>
         <button type="button" class="handback" id="btnStage" hidden>Zurück zur Etappe</button>
+        <div class="plate" id="plate" aria-hidden="true">
+          {projects.map((p) => (
+            <p data-for={p.id} hidden>
+              <b>{p.name}</b>
+              <span><span class="pstate">{p.state}</span>{p.links[0] && <a href={p.links[0].href} tabindex="-1">{p.links[0].label}</a>}</span>
+            </p>
+          ))}
+        </div>
         <div class="vbtns left">
           <button type="button" class="main" id="panelOpen" aria-expanded="false" aria-controls="panel" aria-label="Fahrer einstellen" title="Fahrer einstellen">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
@@ -223,6 +240,11 @@ const projects = [
                   <p id="tipResult" role="status"></p>
                 </form>
               )}
+              {p.shot && (
+                <a class={`shot ${p.shot.kind}`} href={p.links[0].href} tabindex="-1">
+                  <Image src={p.shot.src} alt={p.shot.alt} widths={p.shot.kind === 'desk' ? [560, 1120] : [280, 560]} sizes={p.shot.kind === 'desk' ? '(min-width: 960px) 560px, 100vw' : '280px'} loading="lazy" decoding="async" />
+                </a>
+              )}
             </div>
           </article>
         ))}
@@ -239,4 +261,7 @@ const projects = [
   </div>
   <Profile />
   <script src="../scripts/rider/main.js"></script>
+  <script>
+    import '../scripts/rider/plate.js';
+  </script>
 </Base>
