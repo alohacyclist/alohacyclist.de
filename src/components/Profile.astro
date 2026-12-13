@@ -11,7 +11,7 @@ const box = `0 0 ${WIDTH} ${HEIGHT}`;
   <div class="plot">
     <svg viewBox={box} preserveAspectRatio="none" aria-hidden="true">
       <path d={PATH} />
-      {signs.map((x) => <path class="sign" d={`M${x} ${lineAt(x)} v-12 h6 v5 h-6`} />)}
+      {signs.map((x) => <path class="sign" d={`M${x} ${lineAt(x) - 3} v-6`} />)}
     </svg>
     <svg class="done" id="done" viewBox={box} preserveAspectRatio="none" aria-hidden="true"><path d={PATH} /></svg>
     <span class="dot" id="dot" aria-hidden="true"></span>
