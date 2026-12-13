@@ -1,8 +1,9 @@
 ---
-import { STAGES, SIGNS, PATH, WIDTH, HEIGHT, xOf, lineAt } from '../scripts/rider/route.js';
+import { STAGES, PATH, WIDTH, HEIGHT, xOf, lineAt } from '../scripts/rider/route.js';
 
-const wegmarken = STAGES.findIndex((s) => s.id === 'ueber');
-const signs = SIGNS.map((_, i) => xOf(wegmarken, (i + 0.5) / SIGNS.length));
+const about = STAGES.findIndex((s) => s.stations);
+const { stations } = STAGES[about];
+const signs = stations.map((_, i) => xOf(about, (i + 0.5) / stations.length));
 const box = `0 0 ${WIDTH} ${HEIGHT}`;
 ---
 <nav class="profile" aria-label="Strecke">

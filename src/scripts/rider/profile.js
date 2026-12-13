@@ -25,19 +25,21 @@ function render({ i, f }) {
   $('dot').style.setProperty('--y', lineAt(x) / HEIGHT);
   $('done').style.clipPath = `inset(-8px ${100 - percent}% -8px 0)`;
   links.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
-  if (peek < 0) name(i);
+  if (peek < 0) name(i, f);
 }
 
 /* The caption names the current stage, or the one under the pointer while it rests on a name */
 let peek = -1;
-function name(i) {
-  set($('hereName'), STAGES[i].label);
-  set($('note'), STAGES[i].note);
+function name(i, f) {
+  const { stations } = STAGES[i];
+  const shown = stations && f !== undefined ? stations[Math.min(stations.length - 1, Math.floor(f * stations.length))] : STAGES[i];
+  set($('hereName'), shown.label);
+  set($('note'), shown.note);
   $('here').classList.toggle('peek', peek >= 0);
 }
 links.forEach((a, k) => {
   a.addEventListener('pointerenter', () => { peek = k; name(k); });
-  a.addEventListener('pointerleave', () => { peek = -1; name(at.i); });
+  a.addEventListener('pointerleave', () => { peek = -1; name(at.i, at.f); });
 });
 
 function update() {

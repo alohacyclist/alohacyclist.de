@@ -51,6 +51,7 @@ body:has(.profile) .foot{padding-bottom:calc(20px + var(--prof-h))}
 @media (prefers-reduced-motion:no-preference){
   .live .copy .stop{min-height:60svh}
   .live .copy #rampio{min-height:150svh}
+  .live .copy #ueber{min-height:150svh}
 }
 @media (prefers-reduced-motion:no-preference) and (max-width:959px) and (min-height:700px){
   .live .copy #rampio .body{position:sticky;top:calc(var(--nav) + var(--stage-h) + 20px)}

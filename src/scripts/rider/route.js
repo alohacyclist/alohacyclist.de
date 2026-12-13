@@ -2,13 +2,25 @@
    id = section on the page, w = share of the profile width, line = [position within the stage, height], both 0..1,
    note = what the shape of the line stands for, shown next to the stage name. */
 export const RAMP = [150, 190, 230, 270, 310];  /* watts per step of the Rampio step test */
-export const SIGNS = ['Sporthochschule', '5 Jahre Grundschullehrer', '2021 in die Entwicklung'];
+/* Stations of the way here, in order; each gets a flag on the profile and takes over the caption in turn */
+export const STATIONS = [
+  { label: 'Sporthochschule Köln', note: 'Sportstudium' },
+  { label: 'Auckland', note: 'Auslandssemester, 1 Jahr' },
+  { label: 'Nullarbor', note: 'mit dem Rad von Sydney nach Perth, 6 Wochen' },
+  { label: 'Australien', note: 'von Melbourne nach Cape York, 1 Jahr' },
+  { label: 'Kanada', note: 'Kayaking Guide' },
+  { label: 'Hawaii', note: 'Reise, 3 Monate' },
+  { label: 'Neuseeland', note: 'Work and Travel, 8 Monate' },
+  { label: 'Abu Dhabi', note: 'EMS-Trainer, 1 Jahr' },
+  { label: 'Grundschullehrer Düren', note: '5 Jahre' },
+  { label: '2021', note: 'Wechsel in die Entwicklung' },
+];
 
 const stairs = RAMP.flatMap((_, i) => [[i / RAMP.length, 0.12 + i * 0.13], [(i + 1) / RAMP.length, 0.12 + i * 0.13]]);
 
 export const STAGES = [
   { id: 'start', label: 'Start Köln', note: 'flach einrollen', w: 1, line: [[0, 0.08], [0.7, 0.08]] },
-  { id: 'ueber', label: 'Wegmarken', note: 'drei Wegmarken', w: 1.2, line: [[0, 0.1], [0.5, 0.13], [0.95, 0.1]] },
+  { id: 'ueber', label: 'Über mich', note: `${STATIONS.length} Stationen`, stations: STATIONS, w: 2.4, line: [[0, 0.1], [0.5, 0.13], [0.95, 0.1]] },
   { id: 'rampio', label: 'Rampio', note: `Stufentest, ${RAMP.length} Stufen`, w: 2, line: stairs },
   { id: 'etmal', label: 'Etmal', note: 'Einheit nach Wahl', w: 1, line: [[0.08, 0.18], [0.25, 0.45], [0.4, 0.18], [0.55, 0.45], [0.7, 0.18], [0.85, 0.45]] },
   { id: 'bikefit', label: 'BikeFit', note: 'Kniewinkel im Blick', w: 1, line: [[0, 0.16], [0.5, 0.24]] },

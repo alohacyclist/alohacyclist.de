@@ -1,6 +1,6 @@
 /* What the rider does on each stage. A slider in the panel hands control to the visitor until they give it back. */
 import { $, clamp, reduce, set, clock2 } from './util.js';
-import { STAGES, RAMP, SIGNS } from './route.js';
+import { STAGES, RAMP } from './route.js';
 import { ride, SEGS, MODES, sliderOf, calmSpeed } from './physics.js';
 import { view, sim, intro } from './scene.js';
 import { perf, range } from './readouts.js';
@@ -41,7 +41,6 @@ const bucket = n => Math.min(n - 1, Math.floor(fraction * n));
 
 /* The part of a scene that changes within its stage */
 function detail(id) {
-  if (id === 'ueber') return { label: SIGNS[bucket(SIGNS.length)] };
   if (id === 'rampio') { const power = RAMP[bucket(RAMP.length)]; return { ride: { power }, label: power + ' W' }; }
   if (id === 'etmal') return { ride: SESSIONS[session][phase].ride, label: session[0].toUpperCase() + session.slice(1) };
   return {};
