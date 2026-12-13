@@ -1,6 +1,6 @@
 /* Scroll position -> current stage, shown on the elevation profile. Runs without WebGL. */
 import { $, clamp, set } from './util.js';
-import { STAGES, WIDTH, HEIGHT, xOf, lineAt } from './route.js';
+import { STAGES, WIDTH, HEIGHT, xOf, lineAt, stageAt } from './route.js';
 
 const stops = STAGES.map(s => $(s.id));
 const links = STAGES.map(s => document.querySelector(`[data-stop="${s.id}"]`));
@@ -8,9 +8,13 @@ const listeners = [];
 let at = { i: 0, f: 0 };
 
 /* A stage is current once its top has passed the reading line, a quarter below where an anchor jump puts it */
-function locate() {
+function readingLine() {
   const margin = parseFloat(getComputedStyle(stops[1]).scrollMarginTop) || 0;
-  const line = margin + (innerHeight - margin) * 0.25;
+  return margin + (innerHeight - margin) * 0.25;
+}
+
+function locate() {
+  const line = readingLine();
   const tops = stops.map(el => el.getBoundingClientRect().top);
   const i = Math.max(0, tops.findLastIndex(t => t <= line));
   /* the first stage starts at the very top of the page, not where its header crosses the line */
@@ -41,6 +45,44 @@ links.forEach((a, k) => {
   a.addEventListener('pointerenter', () => { peek = k; name(k); });
   a.addEventListener('pointerleave', () => { peek = -1; name(at.i, at.f); });
 });
+
+/* Inverse of locate: the scroll position that puts the reading line at f within stage i */
+function scrollFor({ i, f }) {
+  const line = readingLine();
+  const start = i === 0 ? line : stops[i].getBoundingClientRect().top + scrollY;
+  const end = i + 1 < stops.length ? stops[i + 1].getBoundingClientRect().top + scrollY : start + stops[i].offsetHeight;
+  return start + f * (end - start) - line;
+}
+
+/* Dragging along the profile scrubs the ride; a tap without movement still jumps to the stage */
+const plot = document.querySelector('.plot');
+let drag = null;
+function scrub(e) {
+  const box = plot.getBoundingClientRect();
+  scrollTo({ top: scrollFor(stageAt((e.clientX - box.left) / box.width * WIDTH)), behavior: 'instant' });
+}
+plot.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  drag = { x: e.clientX, id: e.pointerId, moved: e.target === $('dot') };
+  if (drag.moved) e.preventDefault();
+});
+plot.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.moved && Math.abs(e.clientX - drag.x) < 6) return;
+  if (!drag.moved || !plot.hasPointerCapture(e.pointerId)) {
+    drag.moved = true;
+    plot.setPointerCapture(e.pointerId);
+    plot.classList.add('scrub');
+    peek = -1;
+  }
+  scrub(e);
+});
+const release = () => { plot.classList.remove('scrub'); setTimeout(() => (drag = null)); };
+plot.addEventListener('pointerup', release);
+plot.addEventListener('pointercancel', release);
+/* links would otherwise start a native link drag and cancel the pointer */
+plot.addEventListener('dragstart', e => e.preventDefault());
+plot.addEventListener('click', e => { if (drag?.moved) { e.preventDefault(); e.stopPropagation(); } }, true);
 
 function update() {
   at = locate();

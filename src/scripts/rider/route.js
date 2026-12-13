@@ -34,6 +34,13 @@ export const WIDTH = 1000, HEIGHT = 40;
 const TOTAL = STAGES.reduce((sum, s) => sum + s.w, 0);
 const startOf = i => STAGES.slice(0, i).reduce((sum, s) => sum + s.w, 0);
 export const xOf = (i, f) => (startOf(i) + f * STAGES[i].w) / TOTAL * WIDTH;
+/* inverse of xOf: profile x -> stage and position within it */
+export function stageAt(x) {
+  let rest = Math.min(1, Math.max(0, x / WIDTH)) * TOTAL;
+  const i = STAGES.findIndex(s => (rest -= s.w) <= 0);
+  const last = i < 0 ? STAGES.length - 1 : i;
+  return { i: last, f: i < 0 ? 1 : 1 + rest / STAGES[last].w };
+}
 const yOf = height => HEIGHT - 4 - height * (HEIGHT - 8);
 
 export const POINTS = STAGES.flatMap((s, i) => s.line.map(([f, height]) => [+xOf(i, f).toFixed(1), +yOf(height).toFixed(1)]));

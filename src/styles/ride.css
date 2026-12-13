@@ -10,7 +10,12 @@
 .plot path{fill:none;stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke}
 .plot .done path{stroke:var(--ink);stroke-width:2.5}
 .plot .done{clip-path:inset(-8px 100% -8px 0)}
-.dot{--y:.9;position:absolute;left:0;top:calc(var(--line-top) + var(--y) * var(--line-h));width:9px;height:9px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%)}
+.dot{--y:.9;position:absolute;z-index:1;left:0;top:calc(var(--line-top) + var(--y) * var(--line-h));width:9px;height:9px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%);cursor:grab;transition:scale .15s}
+.dot::before{content:'';position:absolute;inset:-12px;border-radius:50%}
+.dot:hover,.scrub .dot{scale:1.4}
+.plot{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.plot.scrub{touch-action:none;cursor:grabbing}
+.plot.scrub *{cursor:grabbing}
 .plot ol{position:absolute;inset:0;display:flex;margin:0;padding:0;list-style:none}
 .plot li{flex-basis:0;min-width:0}
 /* stage borders, and a band on the current stage, so each shape belongs to the name below it */
