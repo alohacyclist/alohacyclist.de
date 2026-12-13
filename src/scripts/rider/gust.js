@@ -1,8 +1,9 @@
 /* The mouse is the wind: moving it over the picture pushes air past the rider at the mouse's own speed.
-   Moving against the direction of travel is headwind and slows the rider; the figures follow through the model. */
+   Moving against the direction of travel is headwind, across it side wind; the figures follow through the model.
+   Seen exactly from the side the mouse can only move along the road, so there the gust has no side part. */
 import * as THREE from 'three';
-import { $, reduce, clamp, set } from './util.js';
-import { ride, air } from './physics.js';
+import { $, reduce, clamp, set, de } from './util.js';
+import { ride, air, gustEffect } from './physics.js';
 import { view, canvas, camera, rig, COL, Layer, lineMats, intro, sim, TARGET } from './scene.js';
 
 const MAX = 12, COUNT = 160, LIFE = 0.7;
@@ -29,7 +30,7 @@ function pointAt(e) {
 }
 
 function spawn(from, to, vel) {
-  const n = Math.min(6, Math.ceil(from.distanceTo(to) / 0.05));
+  const n = Math.max(1, Math.min(6, Math.ceil(from.distanceTo(to) / 0.05)));
   for (let i = 0; i < n; i++) {
     const q = P[next]; next = (next + 1) % COUNT;
     q.p.lerpVectors(from, to, Math.random()).add({ x: 0, y: (Math.random() - 0.5) * 0.06, z: (Math.random() - 0.5) * 0.06 });
@@ -66,33 +67,57 @@ function drawParticles(dt) {
   layer.end();
 }
 
-/* a gust lasts a fraction of a second: the label keeps its strongest value long enough to be read */
-const HOLD = 2000;
-let seen = -Infinity, peak = 0, side = 0;
-function showTag() {
-  const kmh = Math.round(Math.abs(air.gust) * 3.6), d = Math.sign(air.gust), now = performance.now();
-  if (kmh >= 3 && mouse.at) {
-    if (now - seen >= HOLD || d !== side || kmh >= peak) {
-      peak = kmh; side = d;
-      set(tag.firstChild, d > 0 ? 'Gegenwind ' : 'Rückenwind ');
-      set($('gustTagVal'), kmh + ' km/h');
-    }
-    seen = now;
-    const x = clamp(mouse.x + 16, 6, view.clientWidth - tag.offsetWidth - 6), y = clamp(mouse.y - 30, 48, view.clientHeight - 30);
-    tag.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+/* Air keeps passing the rider while a gust is held, so the wind stays visible after the mouse stops */
+const box = new THREE.Vector3(), flow = new THREE.Vector3(), from = new THREE.Vector3();
+let due = 0;
+function blow(dt) {
+  flow.set(-air.gust, 0, -air.side);
+  const s = flow.length();
+  if (reduce || s < 0.3) { due = 0; return; }
+  due += dt * 90 * Math.min(1, s / MAX);
+  const c = rig.worldToLocal(box.copy(TARGET)), r = sim.zoomR * 0.8;
+  for (; due >= 1; due--) {
+    from.set(c.x + (Math.random() - 0.5) * 2 * r, c.y + (Math.random() - 0.5) * r, c.z + (Math.random() - 0.5) * 0.8).addScaledVector(flow, -0.25 / s);
+    spawn(from, from, flow);
   }
-  tag.classList.toggle('on', now - seen < HOLD);
+}
+
+/* A gust lasts a fraction of a second. Its strongest value is held while the label shows, so it can be read,
+   then wind and label fade together. x runs along the road (positive = headwind), z across it. */
+const HOLD = 2000;
+const held = { x: 0, z: 0, at: -Infinity, kind: '' };
+const kindOf = (x, z) => (Math.abs(x) >= Math.abs(z) ? (x > 0 ? 'Gegenwind' : 'Rückenwind') : 'Seitenwind');
+const signed = v => (v < 0 ? '−' : '+') + de(Math.abs(v), Math.abs(v) < 9.95 ? 1 : 0);
+
+function hold(now) {
+  const x = clamp(-mouse.vel.x, -MAX, MAX), z = clamp(-mouse.vel.z, -MAX, MAX), s = Math.hypot(x, z);
+  const live = now - held.at < HOLD;
+  if (!mouse.at || s * 3.6 < 3) return live;
+  const kind = kindOf(x, z);
+  if (!live || kind !== held.kind || s >= Math.hypot(held.x, held.z)) {
+    Object.assign(held, { x, z, kind });
+    set(tag.firstChild, kind + ' ');
+    set($('gustTagVal'), Math.round(Math.max(Math.abs(x), Math.abs(z)) * 3.6) + ' km/h');
+    set($('gustTagEff'), ' · ' + signed(gustEffect(x, z) * 3.6) + ' km/h');
+  }
+  held.at = now;
+  const px = clamp(mouse.x + 16, 6, view.clientWidth - tag.offsetWidth - 6), py = clamp(mouse.y - 30, 48, view.clientHeight - 30);
+  tag.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`;
+  return true;
 }
 
 /* Returns true while the gust changes the figures */
 export function tickGust(dt) {
-  const before = air.gust;
-  /* a resting mouse lets the wind die down */
-  if (performance.now() - mouse.t > 60) mouse.vel.multiplyScalar(Math.exp(-dt * 6));
-  const goal = clamp(-mouse.vel.x, -MAX, MAX);
-  air.gust += (goal - air.gust) * (reduce ? 1 : 1 - Math.exp(-dt * 5));
+  const before = air.gust + 100 * air.side, now = performance.now();
+  /* a resting mouse lets its own push die down; the held gust carries on until the label goes */
+  if (now - mouse.t > 60) mouse.vel.multiplyScalar(Math.exp(-dt * 6));
+  const on = hold(now), k = reduce ? 1 : 1 - Math.exp(-dt * (on ? 5 : 2));
+  air.gust += ((on ? held.x : 0) - air.gust) * k;
+  air.side += ((on ? held.z : 0) - air.side) * k;
   if (Math.abs(air.gust) < 0.05) air.gust = 0;
+  if (Math.abs(air.side) < 0.05) air.side = 0;
+  tag.classList.toggle('on', on);
+  blow(dt);
   drawParticles(dt);
-  showTag();
-  return air.gust !== before;
+  return air.gust + 100 * air.side !== before;
 }

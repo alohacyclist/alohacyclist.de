@@ -6,9 +6,9 @@ import { Image } from 'astro:assets';
 import '../styles/ride.css';
 import shotRampio from '../assets/projects/rampio.png';
 import shotEtmal from '../assets/projects/etmal.png';
-import shotAlltag from '../assets/projects/alltagsinstallation.jpg';
 import shotRidtipp from '../assets/projects/ridtipp.png';
 
+/* the strongest projects come large and in this order; small ones follow as a short list */
 const projects = [
   {
     id: 'rampio',
@@ -33,25 +33,6 @@ const projects = [
     ],
   },
   {
-    id: 'bikefit',
-    name: 'Bachelorarbeit',
-    state: 'BikeFit',
-    title: 'Pose Estimation im Browser',
-    text: 'Wie genau und wie schnell misst ein quantisiertes MoveNet-Lightning-Modell den Kniewinkel beim Radfahren, direkt im Browser? Gemessen gegen eine Ground Truth aus Tracker. FP16 hielt die Genauigkeit von FP32, INT8 war im WASM-Backend langsamer.',
-    stack: 'TensorFlow.js, WebAssembly, MoveNet, Python',
-    links: [{ label: 'GitHub', href: 'https://github.com/alohacyclist/BikeFit' }],
-  },
-  {
-    id: 'alltagsinstallation',
-    shot: { src: shotAlltag, kind: 'phone', alt: 'Rundgang auf alltagsinstallation.de am Handy' },
-    name: 'Alltagsinstallation',
-    state: 'live',
-    title: 'Ein Museum, in dem die KI nur vorschlagen darf',
-    text: 'Ein digitales Museum für Kunst im Alltag. Inspiriert durch <a href="https://www.instagram.com/paulusgoerden/" rel="noopener">Paulus Goerden</a>. Die gezeigten Alltagsinstallationen können selbst oder aus verschiedenen Rollen heraus von KI interpretiert und beschrieben werden.',
-    stack: 'React, Supabase, Edge Functions, OpenAI',
-    links: [{ label: 'alltagsinstallation.de', href: 'https://alltagsinstallation.de' }],
-  },
-  {
     id: 'ridtipp',
     shot: { src: shotRidtipp, kind: 'phone', alt: 'Etappen der Tour de France 2026 auf ridtipp.xyz am Handy' },
     name: 'Ridtipp',
@@ -65,12 +46,24 @@ const projects = [
     ],
   },
   {
-    id: 'mcp',
-    name: 'TradingAgents',
-    state: 'läuft lokal',
-    title: 'Ein eigener MCP-Server',
-    text: 'Eigener MCP auf Basis von Trading-Agents zur Identifikation möglicher Aktientrends.',
-    links: [],
+    id: 'bikefit',
+    small: true,
+    name: 'Bachelorarbeit',
+    state: 'BikeFit',
+    title: 'Pose Estimation im Browser',
+    text: 'Wie genau und wie schnell misst ein quantisiertes MoveNet-Lightning-Modell den Kniewinkel beim Radfahren, direkt im Browser? Gemessen gegen eine Ground Truth aus Tracker. FP16 hielt die Genauigkeit von FP32, INT8 war im WASM-Backend langsamer.',
+    stack: 'TensorFlow.js, WebAssembly, MoveNet, Python',
+    links: [{ label: 'GitHub', href: 'https://github.com/alohacyclist/BikeFit' }],
+  },
+  {
+    id: 'alltagsinstallation',
+    small: true,
+    name: 'Alltagsinstallation',
+    state: 'live',
+    title: 'Ein Museum, in dem die KI nur vorschlagen darf',
+    text: 'Ein digitales Museum für Kunst im Alltag. Inspiriert durch <a href="https://www.instagram.com/paulusgoerden/" rel="noopener">Paulus Goerden</a>. Die gezeigten Alltagsinstallationen können selbst oder aus verschiedenen Rollen heraus von KI interpretiert und beschrieben werden.',
+    stack: 'React, Supabase, Edge Functions, OpenAI',
+    links: [{ label: 'alltagsinstallation.de', href: 'https://alltagsinstallation.de' }],
   },
 ];
 ---
@@ -84,37 +77,20 @@ const projects = [
         <div class="tag knee" id="tag" aria-hidden="true">Knie rechts <b id="tagVal">–</b><small id="kneeSub">–</small></div>
         <div class="tag" id="windTag" aria-hidden="true">Wind <b id="windTagVal">–</b></div>
         <div class="tag" id="gapTag" aria-hidden="true">Abstand <b id="gapTagVal">–</b></div>
-        <div class="tag gust" id="gustTag" aria-hidden="true">Gegenwind <b id="gustTagVal">–</b></div>
+        <div class="tag gust" id="gustTag" aria-hidden="true">Gegenwind <b id="gustTagVal">–</b><span id="gustTagEff"></span></div>
         <p class="cap" id="cap" aria-hidden="true"></p>
         <p class="hint">Ziehen dreht · <span class="pointer">Klick</span><span class="touch">Tippen</span> auf den Fahrer tritt an</p>
         <p class="wall" id="wall" hidden>Ohne Titel (Fahrer), 2026 · Drahtmodell in WebGL</p>
         <button type="button" class="handback" id="btnStage" hidden>Zurück zur Etappe</button>
-        <div class="plate" id="plate" aria-hidden="true">
-          {projects.map((p) => (
-            <p data-for={p.id} hidden>
-              <b>{p.name}</b>
-              <span><span class="pstate">{p.state}</span>{p.links[0] && <a href={p.links[0].href} tabindex="-1">{p.links[0].label}</a>}</span>
-            </p>
-          ))}
-        </div>
         <div class="vbtns left">
           <button type="button" class="main" id="panelOpen" aria-expanded="false" aria-controls="panel" aria-label="Fahrer einstellen" title="Fahrer einstellen">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
           </button>
-          <button type="button" id="btnDice" aria-label="Akzentfarbe würfeln" title="Akzentfarbe würfeln">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><circle class="dot" cx="9" cy="9" r="1.2"/><circle class="dot" cx="12" cy="12" r="1.2"/><circle class="dot" cx="15" cy="15" r="1.2"/></svg>
-          </button>
         </div>
-        <div class="vbtns" role="group" aria-label="Animation steuern">
+        <div class="vbtns">
           <button type="button" id="btnPlay" aria-label="Pause" title="Pause">
             <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
             <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
-          </button>
-          <button type="button" id="btnBuild" aria-label="Neu aufbauen" title="Neu aufbauen">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.2h-4.2"/></svg>
-          </button>
-          <button type="button" id="btnReset" aria-label="Ansicht zurücksetzen" title="Ansicht zurücksetzen">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.2"/></svg>
           </button>
         </div>
         <p class="fallback" id="fallback">3D-Ansicht lädt …</p>
@@ -151,6 +127,14 @@ const projects = [
           <div class="sl"><label for="place">Platz <output id="placeVal" for="place"></output></label><input type="range" id="place" min="1" max="4" step="1" value="2"></div>
           <div class="sl"><label for="gap">Abstand <output id="gapVal" for="gap"></output></label><input type="range" id="gap" min="0" max="1000" step="1" value="155"></div>
         </div>
+        <div class="pacts">
+          <button type="button" id="btnBuild">Neu aufbauen</button>
+          <button type="button" id="btnReset">Ansicht zurücksetzen</button>
+        </div>
+        <details class="tune" id="srcFold">
+          <summary>Quellen zu dieser Einstellung</summary>
+          <dl class="src srcnow" id="srcNow"></dl>
+        </details>
         <p class="assume"><span id="assume"></span> · <a href="#modell">Modell und Quellen</a></p>
       </div>
       <div class="hud">
@@ -181,11 +165,6 @@ const projects = [
             <div class="s" id="komSub">–</div>
           </div>
         </div>
-        <details class="tune" id="srcFold">
-          <summary>Quellen zu dieser Einstellung</summary>
-          <dl class="src srcnow" id="srcNow"></dl>
-          <p class="assume"><a href="#modell">Alle Quellen und Annahmen</a></p>
-        </details>
       </div>
     </aside>
 
@@ -205,12 +184,49 @@ const projects = [
         <h2 class="sec">Über mich</h2>
         <p>Ich habe Sport an der Deutschen Sporthochschule Köln studiert und war fünf Jahre lang Grundschullehrer. Während der Corona-Pandemie habe ich gemerkt, wie viel Freude mir das Programmieren und das Lösen von Problemen macht, und bin 2021 in die Entwicklung gewechselt.</p>
         <p>Heute verantworte ich Features von der ersten Skizze bis zum Deployment. Ich bin passionierter Radfahrer und liebe einen guten Kaffee aus dem Siebträger.</p>
+        <p class="station" id="station" hidden><span id="stationYear"></span><b id="stationName"></b><span id="stationNote"></span></p>
       </section>
 
       <section id="projekte">
         <h2 class="sec">Projekte</h2>
-        {projects.map((p) => (
-          <article class="proj stop" id={p.id}>
+        {projects.filter((p) => !p.small).map((p) => (
+          <article class:list={['proj stop', { small: p.small }]} id={p.id}>
+            <div class="body">
+              <p class="st"><b>{p.name}</b> · {p.state}</p>
+              <h3>{p.title}</h3>
+              <p set:html={p.text} />
+              {p.stack && <dl class="meta"><dt>Stack</dt><dd>{p.stack}</dd></dl>}
+              {p.links.length > 0 && (
+                <ul class="links2">
+                  {p.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+                </ul>
+              )}
+              {p.id === 'etmal' && (
+                <div class="choices" role="group" aria-label="Einheit wählen">
+                  {['locker', 'Intervalle', 'kurz'].map((name, i) => (
+                    <button type="button" data-session={name} aria-pressed={i === 0 ? 'true' : 'false'}>{name[0].toUpperCase() + name.slice(1)}</button>
+                  ))}
+                </div>
+              )}
+              {p.id === 'ridtipp' && (
+                <form class="tip" id="tipForm">
+                  <label for="tipMin">Dein Tipp für die Alpe d’Huez <output id="tipOut" for="tipMin">60 min</output></label>
+                  <input type="range" id="tipMin" min="30" max="90" step="1" value="60">
+                  <button type="submit">Tipp abgeben</button>
+                  <p id="tipResult" role="status"></p>
+                </form>
+              )}
+              {p.shot && (
+                <a class={`shot ${p.shot.kind}`} href={p.links[0].href} tabindex="-1">
+                  <Image src={p.shot.src} alt={p.shot.alt} widths={p.shot.kind === 'desk' ? [560, 1120] : [280, 560]} sizes={p.shot.kind === 'desk' ? '(min-width: 960px) 560px, 100vw' : '280px'} loading="lazy" decoding="async" />
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
+        <h3 class="sec more">Weitere Projekte</h3>
+        {projects.filter((p) => p.small).map((p) => (
+          <article class:list={['proj stop', { small: p.small }]} id={p.id}>
             <div class="body">
               <p class="st"><b>{p.name}</b> · {p.state}</p>
               <h3>{p.title}</h3>
@@ -249,7 +265,7 @@ const projects = [
       <section class="contact stop" id="kontakt">
         <h2 class="sec">Kontakt</h2>
         <p><a class="mail" href="mailto:alohacyclist1987@gmail.com">alohacyclist1987@gmail.com</a></p>
-        <p class="place">Köln · <a href="https://github.com/alohacyclist">github.com/alohacyclist</a></p>
+        <p class="place">Köln · <a href="https://www.linkedin.com/in/alohacyclist">LinkedIn</a> · <a href="https://github.com/alohacyclist">GitHub</a></p>
       </section>
 
       <Fragment set:html={model} />
@@ -258,6 +274,6 @@ const projects = [
   <Profile />
   <script src="../scripts/rider/main.js"></script>
   <script>
-    import '../scripts/rider/plate.js';
+    import '../scripts/rider/station.js';
   </script>
 </Base>

@@ -103,19 +103,20 @@ export const SEGS = [
 ];
 for (const g of SEGS) if (g) g.grade = 100 * Math.tan(Math.asin(g.gain / (g.km * 1000)));
 
-/* Short-lived inputs from the visitor: a gust from the mouse (m/s, positive = headwind) and the sprint share 0..1 */
-export const air = { gust: 0 };
+/* Short-lived inputs from the visitor: a gust from the mouse in m/s (gust along the road, positive = headwind;
+   side across it, positive = from the right) and the sprint share 0..1 */
+export const air = { gust: 0, side: 0 };
 export const kick = { k: 0 };
 const SPRINT_CAD = 115;
 export const powerNow = () => Math.round(ride.power + (clamp(Math.max(2 * ride.power, 800), ride.power, 1500) - ride.power) * kick.k);
 export const cadNow = () => ride.cad + Math.max(0, SPRINT_CAD - ride.cad) * kick.k;
 
-function setup(calm) {
+function setup(calm, gusty = !calm) {
   const seg = SEGS[ride.seg], paved = seg && seg.surf === 'pflaster';
   eff.grade = seg ? seg.grade : ride.grade; eff.surf = paved ? 'pflaster' : ride.surface;
   const cda = CDA[ride.pos], crr = crrOf(eff.surf, ride.bar), kv = vibOf(eff.surf, ride.bar), rho = seg && seg.alt ? rhoAt(seg.alt) : RHO0;
   const W = ride.wind / 3.6, wa = ride.windDir * DEG;
-  const draft = draftOf(), wx = W * Math.cos(wa) + (calm ? 0 : air.gust), wy = W * Math.sin(wa), total = ride.mass + BIKE_KG;
+  const draft = draftOf(), wx = W * Math.cos(wa) + (gusty ? air.gust : 0), wy = W * Math.sin(wa) + (gusty ? air.side : 0), total = ride.mass + BIKE_KG;
   const power = calm ? ride.power : powerNow();
   return { seg, paved, cda, crr, kv, rho, draft, wx, wy, total, power };
 }
@@ -129,3 +130,8 @@ export function solve() {
 }
 /* Speed of the set values alone, without gust and sprint */
 export const calmSpeed = () => speedOf(setup(true));
+/* Speed change in m/s that a gust of gx along and gy across the road causes against the same ride without it */
+export function gustEffect(gx, gy) {
+  const m = setup(false, false);
+  return speedOf({ ...m, wx: m.wx + gx, wy: m.wy + gy }) - speedOf(m);
+}

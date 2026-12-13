@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { DEG, reduce, clamp } from './util.js';
-import { view, canvas, renderer, camera, TARGET, lineMats, sim } from './scene.js';
+import { view, canvas, renderer, scene, camera, TARGET, lineMats, sim } from './scene.js';
 
 /* ---------- Kamera: jede Etappe kann einen Blickwinkel setzen, Ziehen verändert ihn ---------- */
 const HOME = { az: 38 * DEG, el: 24 * DEG };
@@ -68,5 +68,7 @@ export function fit() {
   dist = sim.zoomR / sinHalf;
   camera.updateProjectionMatrix();
   for (const m of lineMats) m.resolution.set(w, h);
+  /* setSize clears the canvas; without drawing now the resize would show one empty frame */
+  renderer.render(scene, camera);
 }
 new ResizeObserver(fit).observe(view);

@@ -1,5 +1,5 @@
 /* What the rider does on each stage. A slider in the panel hands control to the visitor until they give it back. */
-import { $, clamp, reduce, set, clock2 } from './util.js';
+import { $, root, clamp, reduce, set, clock2 } from './util.js';
 import { STAGES, RAMP } from './route.js';
 import { ride, SEGS, MODES, sliderOf, calmSpeed } from './physics.js';
 import { view, sim, intro } from './scene.js';
@@ -21,7 +21,6 @@ const SCENES = {
   bikefit: { ride: { power: 150, cad: 60 }, view: SIDE, guide: true, points: 1.5 },
   alltagsinstallation: { view: FRAMED, exhibit: true, still: true, fit: 1.4 },
   ridtipp: { ride: { power: 250, seg: 1, surface: 'asphalt' } },
-  mcp: { ride: { power: 140, cad: 75 } },
   kontakt: { still: true, finish: true },
 };
 
@@ -125,4 +124,5 @@ $('btnStage').addEventListener('click', () => { shownView = null; resume(); });
 for (const b of document.querySelectorAll('[data-session]')) b.addEventListener('click', () => choose(b.dataset.session));
 $('tipMin').addEventListener('input', e => set($('tipOut'), e.target.value + ' min'));
 $('tipForm').addEventListener('submit', submitTip);
-watch((i, f) => { index = i; fraction = f; apply(); });
+/* past the intro the phone stage narrows to a strip, so the text gets the screen */
+watch((i, f) => { index = i; fraction = f; apply(); root.classList.toggle('strip', i > 0); });

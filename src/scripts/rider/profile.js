@@ -1,6 +1,6 @@
 /* Scroll position -> current stage, shown on the elevation profile. Runs without WebGL. */
 import { $, clamp, set } from './util.js';
-import { STAGES, WIDTH, HEIGHT, xOf, lineAt, stageAt } from './route.js';
+import { STAGES, WIDTH, HEIGHT, xOf, lineAt, stageAt, stationAt } from './route.js';
 
 const stops = STAGES.map(s => $(s.id));
 const links = STAGES.map(s => document.querySelector(`[data-stop="${s.id}"]`));
@@ -36,7 +36,7 @@ function render({ i, f }) {
 let peek = -1;
 function name(i, f) {
   const { stations } = STAGES[i];
-  const shown = stations && f !== undefined ? stations[Math.min(stations.length - 1, Math.floor(f * stations.length))] : STAGES[i];
+  const shown = stations && f !== undefined ? stationAt(stations, f) : STAGES[i];
   set($('hereName'), shown.label);
   set($('note'), shown.note);
   $('here').classList.toggle('peek', peek >= 0);
