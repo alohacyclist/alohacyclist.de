@@ -1,8 +1,10 @@
 /* Start page only: stage lengths, elevation profile, stage scenes */
 :root{--prof-h:48px}
 .profile{--line-top:18px;--line-h:24px;position:fixed;left:0;right:0;bottom:0;z-index:20;height:var(--prof-h);padding:0 clamp(8px,2vw,24px);background:var(--bg);border-top:1px solid var(--rule);font-family:var(--cond)}
-.here{position:absolute;left:clamp(8px,2vw,24px);top:4px;margin:0;font-size:12.5px;line-height:1.1;color:var(--muted)}
+.here{position:absolute;z-index:1;left:clamp(8px,2vw,24px);top:4px;margin:0;padding-right:8px;background:var(--bg);font-size:12.5px;line-height:1.1;color:var(--muted)}
 .here b{color:var(--ink);font-weight:600}
+.here .note::before{content:' · '}
+.here.peek #sign{display:none}
 .plot{position:relative;height:100%}
 .plot svg{position:absolute;left:0;top:var(--line-top);width:100%;height:var(--line-h);overflow:visible}
 .plot path{fill:none;stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -11,6 +13,10 @@
 .dot{--y:.9;position:absolute;left:0;top:calc(var(--line-top) + var(--y) * var(--line-h));width:9px;height:9px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%)}
 .plot ol{position:absolute;inset:0;display:flex;margin:0;padding:0;list-style:none}
 .plot li{flex-basis:0;min-width:0}
+/* stage borders, and a band on the current stage, so each shape belongs to the name below it */
+.plot li+li{background:linear-gradient(var(--rule),var(--rule)) left var(--line-top)/1px calc(100% - var(--line-top)) no-repeat}
+.plot a[aria-current]{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.plot a:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .plot a{display:flex;align-items:flex-end;justify-content:center;height:100%;padding-bottom:7px;color:var(--muted);font-size:14px;line-height:1.2;text-decoration:none;white-space:nowrap}
 .plot a:hover,.plot a[aria-current]{color:var(--ink)}
 .plot a:focus-visible{outline-offset:-2px}
@@ -67,7 +73,7 @@ body:has(.profile) .foot{padding-bottom:calc(20px + var(--prof-h))}
 @media (min-width:960px){
   :root{--prof-h:88px;--stage-h:calc(100svh - var(--nav) - var(--prof-h))}
   .stage{max-height:var(--stage-h)}
-  .profile{--line-top:24px;--line-h:34px}
+  .profile{--line-top:24px;--line-h:42px}
   .here{font-size:13.5px;top:6px}
   .copy .stop{scroll-margin-top:calc(var(--nav) + 24px)}
 }

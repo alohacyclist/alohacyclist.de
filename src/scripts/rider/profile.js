@@ -25,8 +25,20 @@ function render({ i, f }) {
   $('dot').style.setProperty('--y', lineAt(x) / HEIGHT);
   $('done').style.clipPath = `inset(-8px ${100 - percent}% -8px 0)`;
   links.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
-  set($('hereName'), STAGES[i].label);
+  if (peek < 0) name(i);
 }
+
+/* The caption names the current stage, or the one under the pointer while it rests on a name */
+let peek = -1;
+function name(i) {
+  set($('hereName'), STAGES[i].label);
+  set($('note'), STAGES[i].note);
+  $('here').classList.toggle('peek', peek >= 0);
+}
+links.forEach((a, k) => {
+  a.addEventListener('pointerenter', () => { peek = k; name(k); });
+  a.addEventListener('pointerleave', () => { peek = -1; name(at.i); });
+});
 
 function update() {
   at = locate();
