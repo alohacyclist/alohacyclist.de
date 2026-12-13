@@ -7,11 +7,11 @@ export const STATIONS = [
   { label: 'Sporthochschule Köln', note: 'Sportstudium' },
   { label: 'Auckland', note: 'Auslandssemester, 1 Jahr' },
   { label: 'Nullarbor', note: 'mit dem Rad von Sydney nach Perth, 6 Wochen' },
-  { label: 'Australien', note: 'von Melbourne nach Cape York, 1 Jahr' },
   { label: 'Kanada', note: 'Kayaking Guide' },
   { label: 'Hawaii', note: 'Reise, 3 Monate' },
-  { label: 'Neuseeland', note: 'Work and Travel, 8 Monate' },
+  { label: 'Neuseeland', note: 'Work and Travel, 8 Monate, davon 1 Monat von Adelaide nach Darwin' },
   { label: 'Abu Dhabi', note: 'EMS-Trainer, 1 Jahr' },
+  { label: 'Australien', note: 'von der Ostküste nach Cape York, 1 Jahr' },
   { label: 'Grundschullehrer Düren', note: '5 Jahre' },
   { label: '2021', note: 'Wechsel in die Entwicklung' },
 ];
