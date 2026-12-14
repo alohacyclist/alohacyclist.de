@@ -19,7 +19,7 @@ const SCENES = {
   rampio: { ride: { cad: 90 } },
   etmal: {},
   bikefit: { ride: { power: 150, cad: 60 }, view: SIDE, guide: true, points: 1.5 },
-  alltagsinstallation: { still: true },
+  alltagsinstallation: {},
   ridtipp: { ride: { power: 250, seg: 1, surface: 'asphalt' } },
   kontakt: { still: true, finish: true },
 };

@@ -130,7 +130,7 @@ h3.sec.more{margin:0 0 28px;color:var(--muted)}
 
 /* Bauabschnitt 4: Bilder der Live-Seiten */
 .shot{display:block;margin-top:28px;border:1px solid var(--rule);line-height:0}
-.shot img{display:block;width:100%;height:auto}
+.shot img,.shot video{display:block;width:100%;height:auto}
 .shot:hover{border-color:var(--muted)}
 .shot.phone{width:min(280px,72%);border-radius:18px;overflow:hidden}
 /* Rampio: text and image stay together while the step test runs; the image fills what the viewport leaves */

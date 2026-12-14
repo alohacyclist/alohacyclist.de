@@ -28,7 +28,7 @@ export const STAGES = [
   { id: 'etmal', label: 'Etmal', note: 'Einheit nach Wahl', w: 1, line: [[0.08, 0.18], [0.25, 0.45], [0.4, 0.18], [0.55, 0.45], [0.7, 0.18], [0.85, 0.45]] },
   { id: 'ridtipp', label: 'Ridtipp', note: 'Bergetappe nach Alpe d’Huez', w: 1.6, line: [[0.05, 0.18], [0.25, 0.4], [0.33, 0.38], [0.55, 0.66], [0.63, 0.64], [0.95, 1]] },
   { id: 'bikefit', label: 'BikeFit', note: 'Kniewinkel im Blick', w: 1, line: [[0.1, 0.84], [0.55, 0.42], [0.9, 0.2]] },
-  { id: 'alltagsinstallation', label: 'Alltagsinstallation', note: 'Pause im Museum', w: 1.4, line: [[0.05, 0.14], [0.9, 0.14]] },
+  { id: 'alltagsinstallation', label: 'Alltagsinstallation', note: 'Rundgang im Museum', w: 1.4, line: [[0.05, 0.14], [0.9, 0.14]] },
   { id: 'kontakt', label: 'Ziel', note: 'Kontakt', w: 0.8, line: [[0, 0.1], [1, 0.1]] },
 ];
 

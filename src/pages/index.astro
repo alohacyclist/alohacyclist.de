@@ -7,6 +7,9 @@ import '../styles/ride.css';
 import shotRampio from '../assets/projects/rampio.png';
 import shotEtmal from '../assets/projects/etmal.png';
 import shotRidtipp from '../assets/projects/ridtipp.png';
+import shotAlltag from '../assets/projects/alltagsinstallation.jpg';
+import bikefitVideo from '../assets/projects/bikefit.mp4?url';
+import bikefitPoster from '../assets/projects/bikefit.jpg';
 
 /* the strongest projects come large and in this order; small ones follow as a short list */
 const projects = [
@@ -48,6 +51,7 @@ const projects = [
   {
     id: 'bikefit',
     small: true,
+    shot: { video: bikefitVideo, src: bikefitPoster, kind: 'desk', alt: 'BikeFit misst den Kniewinkel in einem Trainingsvideo' },
     name: 'Bachelorarbeit',
     state: 'BikeFit',
     title: 'Pose Estimation im Browser',
@@ -58,6 +62,7 @@ const projects = [
   {
     id: 'alltagsinstallation',
     small: true,
+    shot: { src: shotAlltag, kind: 'phone', alt: 'Rundgang auf alltagsinstallation.de am Handy' },
     name: 'Alltagsinstallation',
     state: 'live',
     title: 'Ein Museum, in dem die KI nur vorschlagen darf',
@@ -217,7 +222,11 @@ const projects = [
               )}
               {p.shot && (
                 <a class={`shot ${p.shot.kind}`} href={p.links[0].href} tabindex="-1">
-                  <Image src={p.shot.src} alt={p.shot.alt} widths={p.shot.kind === 'desk' ? [560, 1120] : [280, 560]} sizes={p.shot.kind === 'desk' ? '(min-width: 960px) 560px, 100vw' : '280px'} loading="lazy" decoding="async" />
+                  {p.shot.video ? (
+                    <video src={p.shot.video} poster={p.shot.src.src} width={p.shot.src.width} height={p.shot.src.height} aria-label={p.shot.alt} autoplay muted loop playsinline preload="metadata"></video>
+                  ) : (
+                    <Image src={p.shot.src} alt={p.shot.alt} widths={p.shot.kind === 'desk' ? [560, 1120] : [280, 560]} sizes={p.shot.kind === 'desk' ? '(min-width: 960px) 560px, 100vw' : '280px'} loading="lazy" decoding="async" />
+                  )}
                 </a>
               )}
             </div>
@@ -253,7 +262,11 @@ const projects = [
               )}
               {p.shot && (
                 <a class={`shot ${p.shot.kind}`} href={p.links[0].href} tabindex="-1">
-                  <Image src={p.shot.src} alt={p.shot.alt} widths={p.shot.kind === 'desk' ? [560, 1120] : [280, 560]} sizes={p.shot.kind === 'desk' ? '(min-width: 960px) 560px, 100vw' : '280px'} loading="lazy" decoding="async" />
+                  {p.shot.video ? (
+                    <video src={p.shot.video} poster={p.shot.src.src} width={p.shot.src.width} height={p.shot.src.height} aria-label={p.shot.alt} autoplay muted loop playsinline preload="metadata"></video>
+                  ) : (
+                    <Image src={p.shot.src} alt={p.shot.alt} widths={p.shot.kind === 'desk' ? [560, 1120] : [280, 560]} sizes={p.shot.kind === 'desk' ? '(min-width: 960px) 560px, 100vw' : '280px'} loading="lazy" decoding="async" />
+                  )}
                 </a>
               )}
             </div>
@@ -274,5 +287,7 @@ const projects = [
   <script src="../scripts/rider/main.js"></script>
   <script>
     import '../scripts/rider/station.js';
+    /* a looping screen recording is motion too */
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) for (const v of document.querySelectorAll('.shot video')) { v.autoplay = false; v.pause(); }
   </script>
 </Base>
