@@ -24,6 +24,7 @@ const stairs = RAMP.flatMap((_, i) => [[i / RAMP.length, 0.12 + i * 0.13], [(i +
 export const STAGES = [
   { id: 'start', label: 'Start Köln', note: 'flach einrollen', w: 1, line: [[0, 0.08], [0.7, 0.08]] },
   { id: 'ueber', label: 'Über mich', note: `${STATIONS.length} Stationen`, stations: STATIONS, w: 2.4, line: [[0, 0.1], [0.5, 0.13], [0.95, 0.1]] },
+  { id: 'erfahrung', label: 'Erfahrung', note: 'Fahrt im Team', w: 1.8, line: [[0.05, 0.1], [0.5, 0.17], [0.95, 0.12]] },
   { id: 'rampio', label: 'Rampio', note: `Stufentest, ${RAMP.length} Stufen`, w: 2, line: stairs },
   { id: 'etmal', label: 'Etmal', note: 'Einheit nach Wahl', w: 1, line: [[0.08, 0.18], [0.25, 0.45], [0.4, 0.18], [0.55, 0.45], [0.7, 0.18], [0.85, 0.45]] },
   { id: 'ridtipp', label: 'Ridtipp', note: 'Bergetappe nach Alpe d’Huez', w: 1.6, line: [[0.05, 0.18], [0.25, 0.4], [0.33, 0.38], [0.55, 0.66], [0.63, 0.64], [0.95, 1]] },

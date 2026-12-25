@@ -48,8 +48,8 @@ const ogImage = new URL('/og.png', Astro.site);
   <nav class="nav" aria-label="Hauptnavigation">
     <a class="brand" href="/">alohacyclist</a>
     <ul>
+      <li><a href={home ? '#erfahrung' : '/#erfahrung'}>Erfahrung</a></li>
       <li><a href={home ? '#projekte' : '/#projekte'}>Projekte</a></li>
-      <li><a href={home ? '#ueber' : '/#ueber'}>Über mich</a></li>
       <li><a href={home ? '#kontakt' : '/#kontakt'}>Kontakt</a></li>
     </ul>
   </nav>

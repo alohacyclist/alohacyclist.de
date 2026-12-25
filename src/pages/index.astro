@@ -11,6 +11,55 @@ import shotAlltag from '../assets/projects/alltagsinstallation.jpg';
 import bikefitVideo from '../assets/projects/bikefit.mp4?url';
 import bikefitPoster from '../assets/projects/bikefit.jpg';
 
+/* jobs since the switch into development, newest first; did = what I built there */
+const jobs = [
+  {
+    name: 'TireTask',
+    role: 'Full Stack Software Engineer',
+    when: 'Köln · seit 09/2025',
+    text: 'B2B-SaaS für den Reifenservice: Android-App für Monteure, Web-Portal und Cloud-Backend. Team aus drei Entwicklern.',
+    did: [
+      'LKW-Lösung in vier Monaten neu gestaltet und umgesetzt: rund 40 Screens, vom Konzept bis zum Deployment.',
+      'Reifenerkennung per Foto zur Produktionsreife gebracht. OCR-Anbieter und Abgleich-Logik mit einem eigenen Test-Werkzeug per Messreihe an 95 Testreifen ausgewählt.',
+      'Schnittstellen zu Reifenherstellern und Warenwirtschaftssystemen gebaut, Vormontage-Aufträge kommen alle 15 Minuten automatisch an.',
+      'Nutzungsbericht je Kundenfirma allein gebaut, von der Aggregation in BigQuery bis zu KPI-Kacheln und 26-Wochen-Charts. Dazu eine Live-Auftragsübersicht für Filialen mit einer Kachel je Monteur.',
+      'Releases auf Expo/EAS mit Over-the-Air-Updates und einem Testkanal pro Pull Request umgestellt, 45 der 58 automatisierten Gerätetests der App geschrieben.',
+    ],
+    stack: 'React, React Native, TypeScript, Expo, Firebase/Firestore, Cloud Functions, BigQuery, GitHub Actions',
+  },
+  {
+    name: 'TONCash',
+    role: 'Freelance Full Stack Engineer',
+    when: 'remote, nebenberuflich · 11/2024 – 07/2025',
+    text: 'MVP einer Krypto-Cashback-App als Telegram Mini App in der Frühphase mitentwickelt, direkt mit einem Mitgründer. Kurz danach folgte die Investition von TON Ventures.',
+    did: ['Datenbankarchitektur konzipiert, Features in App und CMS umgesetzt.'],
+    stack: 'TypeScript, React, Firebase, Tailwind CSS',
+  },
+  {
+    name: 'Compay',
+    role: 'Full Stack Software Engineer',
+    when: 'Erkrath · 10/2022 – 07/2025',
+    text: 'Payment- und Billing-Dienstleister für eine internationale Gruppe von Online-Plattformen. Entwicklerteam mit sechs Personen.',
+    did: [
+      'Internes CRM in Figma mit den Nutzern gestaltet und neu umgesetzt, inklusive Schnittstelle zum Backend.',
+      'Finanzinformationssystem für die Geschäftsführung neu gestaltet und visualisiert, danach deutlich stärker genutzt.',
+      'OTP-Login für das Kundenportal entwickelt, über das sich alle Endkunden der Gruppe anmelden.',
+    ],
+    stack: 'Java, PostgreSQL, JavaScript, CSS',
+  },
+];
+const education = [
+  { when: '2022 – 2026', name: 'FOM Hochschule', text: 'B.Sc. Wirtschaftsinformatik, berufsbegleitend, Note 1,8' },
+  { when: '2021 – 2022', name: 'Ironhack', text: 'Web Development Bootcamp, berufsbegleitend' },
+  { when: '2009 – 2013', name: 'Deutsche Sporthochschule Köln', text: 'B.A. Sport und Gesundheit in Prävention und Rehabilitation, mit einem Jahr an der Auckland University of Technology' },
+];
+const skills = [
+  { area: 'Kern', text: 'TypeScript, React, Node.js, PostgreSQL, Google Cloud (Firebase, Cloud Functions, BigQuery)' },
+  { area: 'Frontend', text: 'Next.js, React Native, Dashboards und Datenvisualisierung, Echtzeit-UIs, eigene UI-Komponenten, MUI' },
+  { area: 'Backend', text: 'Node.js, Firestore, Supabase, Cloudflare Workers, Hono, Java' },
+  { area: 'Qualität', text: 'Vitest, Jest, Playwright, GitHub Actions, EAS/OTA-Updates, Sentry' },
+];
+
 /* the strongest projects come large and in this order; small ones follow as a short list */
 const projects = [
   {
@@ -20,6 +69,7 @@ const projects = [
     state: 'in der Testphase',
     title: 'Laktatdiagnostik im Browser',
     text: 'Software für Laktattests: Stufentests erfassen, Schwellen nach verschiedenen Modellen vergleichen, Trainingszonen ableiten und Berichte für Athletinnen und Athleten erzeugen. Für Coaches, Labore und alle, die sich selbst testen.',
+    stack: 'Next.js, Supabase/Postgres mit Row-Level-Security, Playwright',
     links: [{ label: 'rampio.de', href: 'https://rampio.de' }],
   },
   {
@@ -176,19 +226,49 @@ const projects = [
       <header class="intro stop" id="start">
         <h1>Christian Müller</h1>
         <p class="who">Fullstack-Entwickler</p>
-        <p class="lede">Ich baue Produkte von der ersten Idee über das Datenbankmodell bis zur fertigen Oberfläche. Der Fahrer ist ein Beispiel dafür: Er rechnet Tempo, W/kg, Energieverbrauch und Fahrzeit aus Leistung, Gewicht, Wind, Untergrund und Windschatten. Über das Regler-Symbol im Bild schickst du ihn die Alpe d’Huez hoch oder hinter ein Motorrad.</p>
+        <p class="lede">Ich baue Produkte von der ersten Idee über das Datenbankmodell bis zur fertigen Oberfläche. Zurzeit bei TireTask in Köln: Android-App, Web-Portal und Cloud-Backend mit React, TypeScript und Google Cloud. Davor war ich Grundschullehrer und erkläre Technik deshalb so, dass sie auch ohne technischen Hintergrund verständlich ist.</p>
         <ul class="links">
           <li><a class="primary" href="#kontakt">Kontakt</a></li>
+          <li><a href="#erfahrung">Erfahrung</a></li>
+          <li><a href="#projekte">Projekte</a></li>
           <li><a href="https://github.com/alohacyclist">GitHub</a></li>
-          <li><a href="#projekte">Direkt zu den Projekten</a></li>
         </ul>
+        <p class="aside">Der Fahrer rechnet wirklich: Tempo, W/kg, Energieverbrauch und Fahrzeit aus Leistung, Gewicht, Wind, Untergrund und Windschatten. Über das Regler-Symbol im Bild schickst du ihn die Alpe d’Huez hoch oder hinter ein Motorrad.</p>
       </header>
 
       <section class="about stop" id="ueber">
         <h2 class="sec">Über mich</h2>
         <p>Ich habe Sport an der Deutschen Sporthochschule Köln studiert und war fünf Jahre lang Grundschullehrer. Während der Corona-Pandemie habe ich gemerkt, wie viel Freude mir das Programmieren und das Lösen von Problemen macht, und bin 2021 in die Entwicklung gewechselt.</p>
-        <p>Heute verantworte ich Features von der ersten Skizze bis zum Deployment. Ich bin passionierter Radfahrer und liebe einen guten Kaffee aus dem Siebträger.</p>
+        <p>Seitdem: ein Bootcamp bei Ironhack, berufsbegleitend der B.Sc. in Wirtschaftsinformatik an der FOM und Stellen bei Compay und TireTask. Heute verantworte ich Features von der ersten Skizze bis zum Deployment. Ich arbeite täglich mit Coding-Agenten und verantworte den Code trotzdem selbst: zu jedem Bugfix ein Regressionstest, vor jedem Pull Request ein Review.</p>
+        <p>Ich bin passionierter Radfahrer, am liebsten auf langen Strecken wie dem Race Around the Netherlands 2024 oder der Transpyrenees 2023, und liebe einen guten Kaffee aus dem Siebträger.</p>
         <p class="station" id="station" hidden><span id="stationYear"></span><b id="stationName"></b><span id="stationNote"></span></p>
+      </section>
+
+      <section class="exp stop" id="erfahrung">
+        <h2 class="sec">Erfahrung</h2>
+        {jobs.map((j) => (
+          <article class="job">
+            <p class="st"><b>{j.role}</b> · {j.when}</p>
+            <h3>{j.name}</h3>
+            <p>{j.text}</p>
+            <ul class="did">
+              {j.did.map((d) => <li>{d}</li>)}
+            </ul>
+            <dl class="meta"><dt>Stack</dt><dd>{j.stack}</dd></dl>
+          </article>
+        ))}
+        <h3 class="sec more">Ausbildung</h3>
+        <dl class="facts">
+          {education.map((e) => (
+            <Fragment><dt>{e.when}</dt><dd><b>{e.name}</b> · {e.text}</dd></Fragment>
+          ))}
+        </dl>
+        <h3 class="sec more">Kenntnisse</h3>
+        <dl class="facts">
+          {skills.map((s) => (
+            <Fragment><dt>{s.area}</dt><dd>{s.text}</dd></Fragment>
+          ))}
+        </dl>
       </section>
 
       <section id="projekte">
@@ -276,6 +356,7 @@ const projects = [
 
       <section class="contact stop" id="kontakt">
         <h2 class="sec">Kontakt</h2>
+        <p class="ask">Du willst über ein Produkt oder eine Zusammenarbeit sprechen? Schreib mir.</p>
         <p><a class="mail" href="mailto:alohacyclist1987@gmail.com">alohacyclist1987@gmail.com</a></p>
         <p class="place">Köln · <a href="https://www.linkedin.com/in/alohacyclist">LinkedIn</a> · <a href="https://github.com/alohacyclist">GitHub</a></p>
       </section>

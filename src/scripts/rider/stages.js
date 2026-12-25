@@ -16,6 +16,7 @@ const SIDE = { az: 0, el: 0.03 };
 const SCENES = {
   start: {},
   ueber: { ride: { power: 170 } },
+  erfahrung: { ride: { mode: 'reihe', place: 2 } },
   rampio: { ride: { cad: 90 } },
   etmal: {},
   bikefit: { ride: { power: 150, cad: 60 }, view: SIDE, guide: true, points: 1.5 },
