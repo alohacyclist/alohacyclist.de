@@ -1,5 +1,5 @@
 /* What the rider does on each stage. A slider in the panel hands control to the visitor until they give it back. */
-import { $, root, clamp, reduce, set, clock2 } from './util.js';
+import { $, root, clamp, reduce, set, clock2, T } from './util.js';
 import { STAGES, RAMP } from './route.js';
 import { ride, SEGS, MODES, sliderOf, calmSpeed } from './physics.js';
 import { view, sim, intro } from './scene.js';
@@ -42,7 +42,7 @@ const bucket = n => Math.min(n - 1, Math.floor(fraction * n));
 /* The part of a scene that changes within its stage */
 function detail(id) {
   if (id === 'rampio') { const power = RAMP[bucket(RAMP.length)]; return { ride: { power }, label: power + ' W' }; }
-  if (id === 'etmal') return { ride: SESSIONS[session][phase].ride, label: session[0].toUpperCase() + session.slice(1) };
+  if (id === 'etmal') return { ride: SESSIONS[session][phase].ride, label: T.sessions[session] };
   return {};
 }
 
@@ -95,7 +95,7 @@ function submitTip(event) {
   index = RIDTIPP; tipped = true;
   resume();
   const time = SEGS[ride.seg].km * 1000 / calmSpeed(), off = Math.abs(time - +$('tipMin').value * 60);
-  set($('tipResult'), `Gerechnet: ${clock2(time)} · dein Tipp liegt ${clock2(off)} daneben`);
+  set($('tipResult'), T.tipResult(clock2(time), clock2(off)));
 }
 
 function runIntervals(dt) {

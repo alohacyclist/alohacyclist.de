@@ -1,6 +1,8 @@
 /* Scroll position -> current stage, shown on the elevation profile. Runs without WebGL. */
-import { $, clamp, set } from './util.js';
-import { STAGES, WIDTH, HEIGHT, xOf, lineAt, stageAt, stationAt } from './route.js';
+import { $, clamp, set, lang } from './util.js';
+import { STAGES, WIDTH, HEIGHT, xOf, lineAt, stageAt, stationAt, stagesIn } from './route.js';
+
+const NAMED = stagesIn(lang);
 
 const stops = STAGES.map(s => $(s.id));
 const links = STAGES.map(s => document.querySelector(`[data-stop="${s.id}"]`));
@@ -35,8 +37,8 @@ function render({ i, f }) {
 /* The caption names the current stage, or the one under the pointer while it rests on a name */
 let peek = -1;
 function name(i, f) {
-  const { stations } = STAGES[i];
-  const shown = stations && f !== undefined ? stationAt(stations, f) : STAGES[i];
+  const { stations } = NAMED[i];
+  const shown = stations && f !== undefined ? stationAt(stations, f) : NAMED[i];
   set($('hereName'), shown.label);
   set($('note'), shown.note);
   $('here').classList.toggle('peek', peek >= 0);
@@ -91,6 +93,10 @@ function update() {
 }
 
 export const watch = fn => { listeners.push(fn); fn(at.i, at.f); };
+
+/* the other language opens at the stage that is being read here */
+const other = document.querySelector('.nav .lang a');
+if (other) other.addEventListener('click', () => { other.hash = at.i > 0 ? STAGES[at.i].id : ''; });
 
 addEventListener('scroll', update, { passive: true });
 addEventListener('resize', update);

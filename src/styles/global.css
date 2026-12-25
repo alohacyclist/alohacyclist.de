@@ -27,6 +27,9 @@ a:hover{text-decoration-color:var(--ink)}
 .nav a:hover{color:var(--ink)}
 .nav .brand{font-family:var(--cond);font-weight:800;font-size:22px;line-height:1;color:var(--ink)}
 .nav ul{display:flex;gap:clamp(16px,3vw,32px);list-style:none;margin:0;padding:0}
+/* the other language: set apart from the section links by a hairline */
+.nav .lang{border-left:1px solid var(--rule)}
+.nav .lang a{padding-left:clamp(16px,3vw,32px);font-family:var(--cond);font-weight:600;letter-spacing:.04em;color:var(--ink)}
 
 /* ---------- Bühne: Fahrer ohne Rahmen, darunter die Instrumentenleiste ---------- */
 .shell{padding-top:var(--nav)}
@@ -185,17 +188,22 @@ h3.sec{margin:40px 0 0;font-family:var(--cond);font-weight:600;font-size:20px;co
 .legal h2{margin:36px 0 8px;font-family:var(--cond);font-weight:600;font-size:20px;line-height:1.2;color:var(--ink)}
 .legal p,.legal address{margin:0 0 12px;font-style:normal}
 
-/* phone: the three links stay, set tighter and tall enough to tap */
+/* phone: the links stay, set tighter and tall enough to tap; the narrowest screens drop the name for them */
 @media (max-width:640px){
   .nav{gap:12px}
   .nav .brand{font-size:20px}
-  .nav ul{gap:16px}
+  .nav ul{gap:14px}
   .nav li a{display:block;padding:13px 0;white-space:nowrap}
+  .nav .lang a{padding:13px 8px;margin-right:-8px}
 }
-@media (max-width:359px){
-  .nav{gap:8px;padding:0 16px;font-size:14px}
+@media (max-width:389px){
+  .nav{gap:8px;font-size:14px}
   .nav .brand{font-size:18px}
-  .nav ul{gap:12px}
+  .nav ul{gap:10px}
+}
+@media (max-width:349px){
+  .nav .brand{display:none}
+  .nav ul{flex:1;justify-content:space-between}
 }
 @media (max-width:959px){
   .cell:not(.segcell) .s{display:none}
