@@ -23,7 +23,7 @@ export const RIDE = {
       { label: 'Neuseeland', note: 'Work and Travel, 8 Monate, davon 1 Monat von Adelaide nach Darwin', year: '2014' },
       { label: 'Abu Dhabi', note: 'EMS-Trainer, 1 Jahr', year: '2015' },
       { label: 'Australien', note: 'von der Ostküste nach Cape York, 1 Jahr', year: '2015–2016' },
-      { label: 'Grundschullehrer Düren', note: '5 Jahre', year: '2016–2022' },
+      { label: 'Grundschullehrer Düren', note: '6 Jahre', year: '2016–2022' },
       { label: '2021', note: 'Wechsel in die Entwicklung' },
     ],
     ui: {
@@ -79,7 +79,7 @@ export const RIDE = {
       { label: 'New Zealand', note: 'work and travel, 8 months, 1 of them from Adelaide to Darwin', year: '2014' },
       { label: 'Abu Dhabi', note: 'EMS trainer, 1 year', year: '2015' },
       { label: 'Australia', note: 'from the east coast to Cape York, 1 year', year: '2015–2016' },
-      { label: 'Primary school teacher, Düren', note: '5 years', year: '2016–2022' },
+      { label: 'Primary school teacher, Düren', note: '6 years', year: '2016–2022' },
       { label: '2021', note: 'move into software development' },
     ],
     ui: {

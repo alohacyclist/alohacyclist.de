@@ -30,7 +30,7 @@ export const PAGE = {
     about: {
       heading: 'Über mich',
       text: [
-        'Ich habe Sport an der Deutschen Sporthochschule Köln studiert und war fünf Jahre lang Grundschullehrer. Während der Corona-Pandemie habe ich gemerkt, wie viel Freude mir das Programmieren und das Lösen von Problemen macht, und bin 2021 in die Entwicklung gewechselt.',
+        'Ich habe Sport an der Deutschen Sporthochschule Köln studiert und war sechs Jahre lang Grundschullehrer. Während der Corona-Pandemie habe ich gemerkt, wie viel Freude mir das Programmieren und das Lösen von Problemen macht, und bin 2021 in die Entwicklung gewechselt.',
         'Seitdem: ein Bootcamp bei Ironhack, berufsbegleitend der B.Sc. in Wirtschaftsinformatik an der FOM und Stellen bei Compay und TireTask. Heute verantworte ich Features von der ersten Skizze bis zum Deployment. Ich arbeite täglich mit Coding-Agenten und verantworte den Code trotzdem selbst: zu jedem Bugfix ein Regressionstest, vor jedem Pull Request ein Review.',
         'Ich bin passionierter Radfahrer, am liebsten auf langen Strecken wie dem Race Around the Netherlands 2024 oder der Transpyrenees 2023, und liebe einen guten Kaffee aus dem Siebträger.',
       ],
@@ -154,7 +154,7 @@ export const PAGE = {
     about: {
       heading: 'About me',
       text: [
-        'I studied sport at the German Sport University Cologne and was a primary school teacher for five years. During the Covid pandemic I noticed how much I enjoy programming and solving problems, and in 2021 I moved into software development.',
+        'I studied sport at the German Sport University Cologne and was a primary school teacher for six years. During the Covid pandemic I noticed how much I enjoy programming and solving problems, and in 2021 I moved into software development.',
         'Since then: a bootcamp at Ironhack, a part-time B.Sc. in Business Informatics at FOM alongside work, and jobs at Compay and TireTask. Today I own features from the first sketch to deployment. I work with coding agents every day and still answer for the code myself: a regression test for every bug fix, a review before every pull request.',
         'I am a passionate cyclist, happiest on long routes such as the Race Around the Netherlands 2024 or the Transpyrenees 2023, and I love a good coffee from the espresso machine.',
       ],
