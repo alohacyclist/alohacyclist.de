@@ -1,4 +1,4 @@
-import { DEG, clamp } from './util.js';
+import { DEG, clamp, T } from './util.js';
 
 /* ---------- Fahrmodell nach Martin et al. (1998), stationär: P = (P_Luft + P_Roll + P_Lager + P_Hang) / E_c ---------- */
 export const BIKE_KG = 8, RHO0 = 1.225, CHAIN = 0.97698, GRAV = 9.81;
@@ -12,18 +12,18 @@ export const eff = { grade: 0, surf: 'glatt' };
 
 /* ---------- Windschatten: Anteil des Luftwiderstands gegenüber der Solofahrt ---------- */
 export const MODES = ['solo', 'reihe', 'peloton', 'moto', 'auto'];
-export const MODE_NAMES = ['solo', '4er-Reihe', 'Peloton', 'Motorrad', 'Auto'];
+export const MODE_NAMES = T.modes;
 /* Viererreihe, Feldmessung im Velodrom (Mannschaftsverfolgung): 4 %, 42 %, 48 % und 47 % weniger auf Platz 1 bis 4 */
 export const LINE4 = [0.96, 0.58, 0.52, 0.53];
 export const PITCH = 1.9;  /* Abstand von Tretlager zu Tretlager in der Reihe, nur für die Darstellung */
 /* Peloton mit 121 Fahrern, dichte Formation, 54 km/h (Blocken et al. 2018). Nur die im Text genannten Werte:
    Spitze 84 % (Windkanal), vordere Außenkante 59–67 % (CFD), 3. Reihe Mitte 35 % (Windkanal), hinteres Mittelfeld 5–10 %. */
 export const PELO = [
-  { name: 'Spitze', note: 'an der Spitze 84 %', f: 0.84, row: 1, idx: 0 },
-  { name: 'außen', note: 'vordere Außenkante 59–67 %', f: 0.63, row: 6, idx: 0 },
-  { name: 'Reihe 3', note: 'Mitte der dritten Reihe 35 %', f: 0.35, row: 3, idx: 1 },
-  { name: 'hinten', note: 'hinteres Mittelfeld 5–10 %', f: 0.075, row: 15, idx: 4 },
-];
+  { f: 0.84, row: 1, idx: 0 },
+  { f: 0.63, row: 6, idx: 0 },
+  { f: 0.35, row: 3, idx: 1 },
+  { f: 0.075, row: 15, idx: 4 },
+].map((p, i) => ({ ...T.pelo[i], ...p }));
 /* 17 Reihen wie in der Studie; Abstände sind dort nicht beziffert und hier nur für die Darstellung gesetzt */
 export const PEL_ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 9, 10, 9, 10, 9, 10, 9], ROWP = 1.45, LAT = 0.9;
 /* Hinter Fahrzeugen: Messpunkte [Abstand in m, Anteil]. Motorrad: Blocken et al. 2020. Auto: Blocken et al. 2023.
@@ -59,8 +59,8 @@ export const CDA = { hoods: 0.32, drops: 0.26 };
    Asphalt und Schotter: feste Messwerte einer Feldmessung (Procedia Engineering 2016); ein Druckeinfluss ist dort nicht belegt.
    Kopfsteinpflaster: reines Rollen wie auf glattem Boden plus Vibrationsverlust (siehe vibOf). */
 export const SURF = { glatt: null, asphalt: 0.01221, fein: 0.01468, grob: 0.01832, pflaster: null };
-export const DIRS = ['von vorn', 'vorn rechts', 'von rechts', 'hinten rechts', 'von hinten', 'hinten links', 'von links', 'vorn links'];
-export const SURF_KEYS = ['glatt', 'asphalt', 'fein', 'grob', 'pflaster'], SURF_NAMES = ['glatt', 'Asphalt', 'Schotter fein', 'Schotter grob', 'Pflaster'];
+export const DIRS = T.dirs;
+export const SURF_KEYS = ['glatt', 'asphalt', 'fein', 'grob', 'pflaster'], SURF_NAMES = T.surfaces;
 /* Leistungsregler quadratisch gestuft: feine Schritte im Alltagsbereich, bis 2000 W am Anschlag */
 export const P_MIN = 50, P_MAX = 2000;
 export const powerOf = t => Math.round((P_MIN + (P_MAX - P_MIN) * (t / 1000) ** 2) / 5) * 5;
@@ -102,6 +102,8 @@ export const SEGS = [
   { name: 'Montmartre', km: 1.1, gain: 65, surf: 'pflaster', kom: null },
 ];
 for (const g of SEGS) if (g) g.grade = 100 * Math.tan(Math.asin(g.gain / (g.km * 1000)));
+/* names and dates as the page's language writes them */
+for (const g of SEGS) if (g) { g.name = T.segNames[g.name] ?? g.name; if (g.kom) g.kom[2] = T.when(g.kom[2]); }
 
 /* Short-lived inputs from the visitor: a gust from the mouse in m/s (gust along the road, positive = headwind;
    side across it, positive = from the right) and the sprint share 0..1 */
