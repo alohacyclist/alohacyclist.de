@@ -170,8 +170,17 @@ h3.sec{margin:40px 0 0;font-family:var(--cond);font-weight:600;font-size:20px;co
 .legal h2{margin:36px 0 8px;font-family:var(--cond);font-weight:600;font-size:20px;line-height:1.2;color:var(--ink)}
 .legal p,.legal address{margin:0 0 12px;font-style:normal}
 
+/* phone: the three links stay, set tighter and tall enough to tap */
 @media (max-width:640px){
-  .nav ul{display:none}
+  .nav{gap:12px}
+  .nav .brand{font-size:20px}
+  .nav ul{gap:16px}
+  .nav li a{display:block;padding:13px 0;white-space:nowrap}
+}
+@media (max-width:359px){
+  .nav{gap:8px;padding:0 16px;font-size:14px}
+  .nav .brand{font-size:18px}
+  .nav ul{gap:12px}
 }
 @media (max-width:959px){
   .cell:not(.segcell) .s{display:none}

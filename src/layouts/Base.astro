@@ -18,6 +18,9 @@ const {
   description = 'Christian Müller, Fullstack-Entwickler in Köln. Projekte rund um Sport, Messung und Software.',
 } = Astro.props;
 const home = Astro.url.pathname === '/';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+/* preview picture for shared links: public/og.png, 1200 × 630 */
+const ogImage = new URL('/og.png', Astro.site);
 ---
 <!DOCTYPE html>
 <html lang="de">
@@ -28,10 +31,17 @@ const home = Astro.url.pathname === '/';
   <meta name="description" content={description}>
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}>
+  <link rel="canonical" href={canonical}>
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
   <meta property="og:type" content="website">
+  <meta property="og:url" content={canonical}>
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:image" content={ogImage}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Christian Müller, Fullstack-Entwickler. Daneben ein Radfahrer als 3D-Drahtmodell.">
+  <meta name="twitter:card" content="summary_large_image">
   <script is:inline set:html={accentPre}></script>
 </head>
 <body>
