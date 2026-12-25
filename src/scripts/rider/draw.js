@@ -25,10 +25,11 @@ function drawFrame(Lb, cb, h) {
 
 function drawWheels(Lb, Lt, cb, ct, ca) {
   for (const ax of [RA, FA]) {
+    const turn = ax === FA ? sim.front : sim.wheel;
     circle(Lb, ax[0], ax[1], 0, WHEEL, 36, cb);
     circle(Lt, ax[0], ax[1], 0, WHEEL - 0.03, 30, ct);
     circle(Lt, ax[0], ax[1], 0, 0.022, 8, ct);
-    for (let i = 0; i < 6; i++) { const a = -sim.wheel + i / 6 * TAU; Lt.seg(ax[0], ax[1], 0, ax[0] + (WHEEL - 0.03) * Math.cos(a), ax[1] + (WHEEL - 0.03) * Math.sin(a), 0, ct); }
+    for (let i = 0; i < 6; i++) { const a = -turn + i / 6 * TAU; Lt.seg(ax[0], ax[1], 0, ax[0] + (WHEEL - 0.03) * Math.cos(a), ax[1] + (WHEEL - 0.03) * Math.sin(a), 0, ct); }
   }
   const ZC = 0.055;
   circle(Lt, 0, 0, ZC, 0.092, 22, cb, -ca);
@@ -185,7 +186,7 @@ function drawAir(V, x0) {
 
 /* Boden: Randlinien und Marken, die mit der Fahrgeschwindigkeit nach hinten laufen */
 function drawGround() {
-  const gIn = intro.active ? smooth(1.2, 3.0, intro.t) : 1;
+  const gIn = (intro.active ? smooth(1.2, 3.0, intro.t) : 1) * sim.travel;
   const gx = sim.zoomX - 0.09, gh = 2.4 + (sim.zoomR - RADIUS), gs = gh / 6, span = 2 * gh + 0.6;
   const rw = sim.roadHalf, tick = 0.17 * rw / 0.55;
   for (const z of [sim.zoomZ - rw, sim.zoomZ + rw]) for (let i = 0; i < 12; i++) {

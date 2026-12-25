@@ -23,6 +23,7 @@ const { lang } = Astro.props;
 const t = PAGE[lang];
 const model = lang === 'en' ? modelEn : modelDe;
 const sessions = RIDE[lang].ui.sessions;
+const stations = RIDE[lang].stations;
 
 /* the strongest projects come large and in this order; small ones follow as a short list */
 const projects = [
@@ -68,7 +69,9 @@ const projects = [
         <div class="tag" id="windTag" aria-hidden="true">{t.stage.wind} <b id="windTagVal">–</b></div>
         <div class="tag" id="gapTag" aria-hidden="true">{t.stage.gap} <b id="gapTagVal">–</b></div>
         <div class="tag gust" id="gustTag" aria-hidden="true">{t.stage.gust} <b id="gustTagVal">–</b><span id="gustTagEff"></span></div>
+        <div class="tag" id="wayTag" aria-hidden="true"><b id="wayTagVal"></b></div>
         <p class="cap" id="cap" aria-hidden="true"></p>
+        <div class="gauge" id="gauge" aria-hidden="true" hidden><span id="gaugeText"></span><svg id="gaugeBars" viewBox="0 0 100 24" preserveAspectRatio="none"></svg></div>
         <p class="hint">{t.stage.drag} · <span class="pointer">{t.stage.click}</span><span class="touch">{t.stage.tap}</span> {t.stage.kick}</p>
         <button type="button" class="handback" id="btnStage" hidden>{t.stage.back}</button>
         <div class="vbtns left">
@@ -154,6 +157,16 @@ const projects = [
             <div class="s" id="komSub">–</div>
           </div>
         </div>
+        {/* what the readouts give way to on the plinth and at the finish; the scripts fill it */}
+        <div class="reads alt" id="alt" hidden>
+          {[0, 1, 2].map((i) => (
+            <div class:list={['cell', { wide: i === 2 }]}>
+              <div class="k" id={`altK${i}`}></div>
+              <div class="v"><span id={`altV${i}`}></span></div>
+              <div class="s" id={`altS${i}`}></div>
+            </div>
+          ))}
+        </div>
       </div>
     </aside>
 
@@ -174,7 +187,16 @@ const projects = [
       <section class="about stop" id="ueber">
         <h2 class="sec">{t.about.heading}</h2>
         {t.about.text.map((p) => <p>{p}</p>)}
-        <p class="station" id="station" hidden><span id="stationYear"></span><b id="stationName"></b><span id="stationNote"></span></p>
+        <div class="waytrack" id="wayTrack">
+          <div class="way">
+            <h3>{t.about.way}</h3>
+            <ol id="way">
+              {stations.map((s) => (
+                <li><span class="y">{s.year ?? ''}</span><span><b>{s.label}</b><span class="n">{s.note}</span></span></li>
+              ))}
+            </ol>
+          </div>
+        </div>
       </section>
 
       <section class="exp stop" id="erfahrung">
@@ -220,7 +242,8 @@ const projects = [
                     {p.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
                   </ul>
                   {p.id === 'etmal' && (
-                    <div class="choices" role="group" aria-label={t.projects.sessions}>
+                    <p class="pick" id="pick">{t.projects.pick}</p>
+                    <div class="choices" role="group" aria-labelledby="pick">
                       {Object.entries(sessions).map(([key, name], i) => (
                         <button type="button" data-session={key} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>
                       ))}
@@ -253,6 +276,7 @@ const projects = [
         <p class="ask">{t.contact.ask}</p>
         <p><a class="mail" href="mailto:alohacyclist1987@gmail.com">alohacyclist1987@gmail.com</a></p>
         <p class="place">{t.contact.place} · <a href="https://www.linkedin.com/in/alohacyclist">LinkedIn</a> · <a href="https://github.com/alohacyclist">GitHub</a></p>
+        <p class="bye">{t.contact.bye}</p>
       </section>
 
       <Fragment set:html={model} />

@@ -105,6 +105,13 @@ export function perf() {
 }
 
 const tmp = new THREE.Vector3();
+/* Puts a label over a point of the scene, dy pixels below it, kept inside the picture */
+export function pin(el, point, dy) {
+  tmp.copy(point).applyMatrix4(rig.matrixWorld).project(camera);
+  const w = view.clientWidth, h = view.clientHeight;
+  const x = clamp((tmp.x * 0.5 + 0.5) * w - el.offsetWidth / 2, 6, w - el.offsetWidth - 6), y = clamp((-tmp.y * 0.5 + 0.5) * h + dy, 8, h - 30);
+  el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+}
 export function hud() {
   set(E.tagVal, num(sim.kneeAngle, 1) + '°');
   let cap = '';

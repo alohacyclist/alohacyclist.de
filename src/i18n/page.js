@@ -28,7 +28,7 @@ export const PAGE = {
     links: { contact: 'Kontakt', experience: 'Erfahrung', projects: 'Projekte' },
     aside: 'Der Fahrer rechnet wirklich: Tempo, W/kg, Energieverbrauch und Fahrzeit aus Leistung, Gewicht, Wind, Untergrund und Windschatten. Über das Regler-Symbol im Bild schickst du ihn die Alpe d’Huez hoch oder hinter ein Motorrad.',
     about: {
-      heading: 'Über mich',
+      heading: 'Über mich', way: 'Der Weg hierher',
       text: [
         'Ich habe Sport an der Deutschen Sporthochschule Köln studiert und war sechs Jahre lang Grundschullehrer. Während der Corona-Pandemie habe ich gemerkt, wie viel Freude mir das Programmieren und das Lösen von Problemen macht, und bin 2021 in die Entwicklung gewechselt.',
         'Seitdem: ein Bootcamp bei Ironhack, berufsbegleitend der B.Sc. in Wirtschaftsinformatik an der FOM und Stellen bei Compay und TireTask. Heute verantworte ich Features von der ersten Skizze bis zum Deployment. Ich arbeite täglich mit Coding-Agenten und verantworte den Code trotzdem selbst: zu jedem Bugfix ein Regressionstest, vor jedem Pull Request ein Review.',
@@ -88,7 +88,7 @@ export const PAGE = {
     },
     projects: {
       heading: 'Projekte', more: 'Weitere Projekte', stack: 'Stack',
-      sessions: 'Einheit wählen',
+      pick: 'Wähle eine Einheit, der Fahrer fährt sie:',
       tip: 'Dein Tipp für die Alpe d’Huez', submit: 'Tipp abgeben',
       rampio: {
         name: 'Rampio', state: 'in der Testphase', title: 'Laktatdiagnostik im Browser',
@@ -121,7 +121,7 @@ export const PAGE = {
         alt: 'Rundgang auf alltagsinstallation.de am Handy',
       },
     },
-    contact: { heading: 'Kontakt', ask: 'Du willst über ein Produkt oder eine Zusammenarbeit sprechen? Schreib mir.', place: 'Köln' },
+    contact: { heading: 'Kontakt', ask: 'Du willst über ein Produkt oder eine Zusammenarbeit sprechen? Schreib mir.', place: 'Köln', bye: 'Danke fürs Mitfahren.' },
     route: 'Strecke',
   },
 
@@ -152,7 +152,7 @@ export const PAGE = {
     links: { contact: 'Contact', experience: 'Experience', projects: 'Projects' },
     aside: 'The rider does the math for real: speed, W/kg, energy use and riding time from power, weight, wind, surface and drafting. Use the slider icon in the picture to send him up Alpe d’Huez or behind a motorcycle.',
     about: {
-      heading: 'About me',
+      heading: 'About me', way: 'The way here',
       text: [
         'I studied sport at the German Sport University Cologne and was a primary school teacher for six years. During the Covid pandemic I noticed how much I enjoy programming and solving problems, and in 2021 I moved into software development.',
         'Since then: a bootcamp at Ironhack, a part-time B.Sc. in Business Informatics at FOM alongside work, and jobs at Compay and TireTask. Today I own features from the first sketch to deployment. I work with coding agents every day and still answer for the code myself: a regression test for every bug fix, a review before every pull request.',
@@ -211,7 +211,7 @@ export const PAGE = {
     },
     projects: {
       heading: 'Projects', more: 'More projects', stack: 'Stack',
-      sessions: 'Choose a session',
+      pick: 'Pick a session and the rider rides it:',
       tip: 'Your guess for Alpe d’Huez', submit: 'Submit guess',
       rampio: {
         name: 'Rampio', state: 'in testing', title: 'Lactate testing in the browser',
@@ -244,7 +244,7 @@ export const PAGE = {
         alt: 'Tour of alltagsinstallation.de on a phone',
       },
     },
-    contact: { heading: 'Contact', ask: 'Want to talk about a product or about working together? Write to me.', place: 'Cologne' },
+    contact: { heading: 'Contact', ask: 'Want to talk about a product or about working together? Write to me.', place: 'Cologne', bye: 'Thanks for riding along.' },
     route: 'Route',
   },
 };

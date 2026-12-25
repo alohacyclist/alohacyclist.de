@@ -9,6 +9,21 @@ const links = STAGES.map(s => document.querySelector(`[data-stop="${s.id}"]`));
 const listeners = [];
 let at = { i: 0, f: 0 };
 
+/* The stage with stations is split where its list begins: the first station lasts through the text above the list,
+   the others share the list's stretch. bend turns a position between top and end into the share of the stage and back. */
+const WAY = NAMED.findIndex(s => s.stations), track = $('wayTrack'), FIRST = WAY < 0 ? 0 : 0.5 / NAMED[WAY].stations.length;
+const part = (a, b, x) => clamp((x - a) / Math.max(1, b - a), 0, 1);
+function bend(i, top, end, x) {
+  if (i !== WAY || !track) return part(top, end, x);
+  const mid = clamp(track.getBoundingClientRect().top + (top - stops[i].getBoundingClientRect().top), top + 1, end - 1);
+  return x < mid ? FIRST * part(top, mid, x) : FIRST + (1 - FIRST) * part(mid, end, x);
+}
+function unbend(i, top, end, f) {
+  if (i !== WAY || !track) return top + f * (end - top);
+  const mid = clamp(track.getBoundingClientRect().top + (top - stops[i].getBoundingClientRect().top), top + 1, end - 1);
+  return f < FIRST ? top + f / FIRST * (mid - top) : mid + (f - FIRST) / (1 - FIRST) * (end - mid);
+}
+
 /* A stage is current once its top has passed the reading line, a quarter below where an anchor jump puts it */
 function readingLine() {
   const margin = parseFloat(getComputedStyle(stops[1]).scrollMarginTop) || 0;
@@ -22,7 +37,7 @@ function locate() {
   /* the first stage starts at the very top of the page, not where its header crosses the line */
   const top = i === 0 ? line - scrollY : tops[i];
   const end = i + 1 < stops.length ? tops[i + 1] : tops[i] + stops[i].offsetHeight;
-  return { i, f: clamp((line - top) / Math.max(1, end - top), 0, 1) };
+  return { i, f: bend(i, top, end, line) };
 }
 
 function render({ i, f }) {
@@ -53,7 +68,7 @@ function scrollFor({ i, f }) {
   const line = readingLine();
   const start = i === 0 ? line : stops[i].getBoundingClientRect().top + scrollY;
   const end = i + 1 < stops.length ? stops[i + 1].getBoundingClientRect().top + scrollY : start + stops[i].offsetHeight;
-  return start + f * (end - start) - line;
+  return unbend(i, start, end, f) - line;
 }
 
 /* Dragging along the profile scrubs the ride; a tap without movement still jumps to the stage */

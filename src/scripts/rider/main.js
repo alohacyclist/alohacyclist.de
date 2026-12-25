@@ -1,6 +1,6 @@
 import { root, TAU, reduce } from './util.js';
 import { WHEEL, FA, GROUND } from './pose.js';
-import { ride, eff, SHAKE, VEH, PITCH, PELO, PEL_ROWS, ROWP, LAT, cadNow } from './physics.js';
+import { ride, eff, SHAKE, VEH, PITCH, PELO, PEL_ROWS, ROWP, LAT, cadNow, powerNow } from './physics.js';
 import { renderer, scene, camera, rig, RADIUS, INTRO_END, intro, sim } from './scene.js';
 import './accent.js';
 import { build } from './draw.js';
@@ -8,7 +8,7 @@ import { updateCamera, fit } from './camera.js';
 import { range, perf, hud } from './readouts.js';
 import './controls.js';
 import './panel.js';
-import { tick } from './stages.js';
+import { tick, labels } from './stages.js';
 import { drawTrail } from './trail.js';
 import { tickGust } from './gust.js';
 import { tickKick, describePower } from './kick.js';
@@ -21,7 +21,10 @@ function frame(now) {
   const want = sim.playing && (!intro.active || intro.t > 2.7) ? 1 : 0;
   sim.spin += (want - sim.spin) * (1 - Math.exp(-dt * 2.5));
   const rolled = ride.v * sim.spin * sim.roll * dt;
-  sim.crank += cadNow() / 60 * TAU * sim.spin * sim.pedal * dt; sim.wheel += rolled / WHEEL; sim.road += rolled;
+  sim.crank += cadNow() / 60 * TAU * sim.spin * sim.pedal * dt; sim.wheel += rolled / WHEEL;
+  /* on the trainer the rear wheel turns, the front wheel and the road stand still */
+  sim.front += rolled * sim.travel / WHEEL; sim.road += rolled * sim.travel;
+  if (!intro.active) { sim.dist += rolled; sim.time += dt * sim.spin * sim.roll; sim.work += powerNow() * dt * sim.spin * sim.pedal; }
   /* Steigung: die Gruppe dreht sich um den Punkt auf der Straße unter dem Tretlager */
   tilt += (Math.atan(eff.grade / 100) - tilt) * (reduce ? 1 : 1 - Math.exp(-dt * 5));
   rig.rotation.z = tilt;
@@ -52,7 +55,7 @@ function frame(now) {
   rig.updateMatrixWorld();
   updateCamera(dt); build(); drawTrail();
   renderer.render(scene, camera);
-  hud();
+  hud(); labels();
   requestAnimationFrame(frame);
 }
 fit(); range(); perf();

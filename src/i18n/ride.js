@@ -24,7 +24,7 @@ export const RIDE = {
       { label: 'Abu Dhabi', note: 'EMS-Trainer, 1 Jahr', year: '2015' },
       { label: 'Australien', note: 'von der Ostküste nach Cape York, 1 Jahr', year: '2015–2016' },
       { label: 'Grundschullehrer Düren', note: '6 Jahre', year: '2016–2022' },
-      { label: '2021', note: 'Wechsel in die Entwicklung' },
+      { label: 'Wechsel in die Entwicklung', note: 'Bootcamp bei Ironhack', year: '2021' },
     ],
     ui: {
       comma: true,
@@ -56,6 +56,11 @@ export const RIDE = {
       pause: 'Pause', resume: 'Weiter',
       sessions: { locker: 'Locker', Intervalle: 'Intervalle', kurz: 'Kurz' },
       tipResult: (time, off) => `Gerechnet: ${time} · dein Tipp liegt ${off} daneben`,
+      step: (k, n, watts) => `Stufe ${k} von ${n} · ${watts} W`,
+      /* what the readouts show on the plinth: heading, figure, line below */
+      exhibit: [['Exponat', 'Fahrer und Rad', 'Drahtmodell'], ['Technik', '17 Punkte', 'Gelenkpunkte wie bei MoveNet'], ['Rundgang', '360°', 'Ziehen dreht selbst']],
+      /* the visit's ride at the finish; the last line gets the mean power */
+      summary: [['Strecke', 'seit dem Start der Seite'], ['Fahrzeit', 'in Bewegung'], ['Arbeit', watts => `im Mittel ${watts} W`]],
     },
   },
   en: {
@@ -80,7 +85,7 @@ export const RIDE = {
       { label: 'Abu Dhabi', note: 'EMS trainer, 1 year', year: '2015' },
       { label: 'Australia', note: 'from the east coast to Cape York, 1 year', year: '2015–2016' },
       { label: 'Primary school teacher, Düren', note: '6 years', year: '2016–2022' },
-      { label: '2021', note: 'move into software development' },
+      { label: 'Move into software development', note: 'bootcamp at Ironhack', year: '2021' },
     ],
     ui: {
       comma: false,
@@ -113,6 +118,9 @@ export const RIDE = {
       pause: 'Pause', resume: 'Resume',
       sessions: { locker: 'Easy', Intervalle: 'Intervals', kurz: 'Short' },
       tipResult: (time, off) => `Calculated: ${time} · your guess is ${off} off`,
+      step: (k, n, watts) => `Step ${k} of ${n} · ${watts} W`,
+      exhibit: [['Exhibit', 'Rider and bike', 'wireframe'], ['Technique', '17 points', 'keypoints as in MoveNet'], ['Tour', '360°', 'drag to turn it yourself']],
+      summary: [['Distance', 'since the page loaded'], ['Riding time', 'in motion'], ['Work', watts => `${watts} W on average`]],
     },
   },
 };

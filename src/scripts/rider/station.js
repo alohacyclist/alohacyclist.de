@@ -1,14 +1,12 @@
-/* Über mich: the current station of the way here, large in the text column, one per stretch of scrolling */
-import { $, set, lang } from './util.js';
-import { stagesIn, stationAt } from './route.js';
+/* Über mich: marks the station of the way here that the ride is passing, in the list in the text column */
+import { lang } from './util.js';
+import { stagesIn } from './route.js';
 import { watch } from './profile.js';
 
-const stages = stagesIn(lang), about = stages.findIndex(st => st.stations), { stations } = stages[about];
-$('station').hidden = false;
-/* before the stage the first station waits, after it the last one stays */
+const about = stagesIn(lang).findIndex(st => st.stations);
+const items = [...document.querySelectorAll('#way li')];
+/* before the stage no station is marked, after it all of them lie behind */
 watch((i, f) => {
-  const s = stationAt(stations, i < about ? 0 : i > about ? 1 : f);
-  set($('stationYear'), s.year ?? '');
-  set($('stationName'), s.label);
-  set($('stationNote'), s.note);
+  const now = i < about ? -1 : i > about ? items.length : Math.min(items.length - 1, Math.floor(f * items.length));
+  items.forEach((li, k) => { li.classList.toggle('now', k === now); li.classList.toggle('past', k < now); });
 });

@@ -29,9 +29,11 @@ body:has(.profile) .foot{padding-bottom:calc(20px + var(--prof-h))}
 
 .copy .stop{scroll-margin-top:calc(var(--nav) + var(--stage-h) + 20px)}
 
-.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.choices button,.tip button,.handback,.pacts button{padding:8px 16px;border:1px solid var(--rule);border-radius:2px;background:var(--bg);color:var(--ink);font:500 15px/1.2 var(--cond);cursor:pointer}
-.choices button:hover,.tip button:hover,.handback:hover,.pacts button:hover{border-color:var(--muted)}
+/* Etmal: what the three buttons do */
+.pick{margin:22px 0 0;font:15px/1.3 var(--cond);color:var(--muted)}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.choices button,.tip button,.handback,.pacts button{padding:8px 16px;border:1px solid var(--edge);border-radius:2px;background:var(--bg);color:var(--ink);font:500 15px/1.2 var(--cond);cursor:pointer}
+.choices button:hover,.tip button:hover,.handback:hover,.pacts button:hover{border-color:var(--ink)}
 .choices button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .tip{margin-top:24px;display:grid;gap:10px;justify-items:start}
 .tip label{display:flex;flex-wrap:wrap;gap:10px;font:15px/1.3 var(--cond);color:var(--muted)}
@@ -41,8 +43,13 @@ body:has(.profile) .foot{padding-bottom:calc(20px + var(--prof-h))}
 
 .hud.veiled #segT,.hud.veiled #komDiff{display:none}
 .hud.veiled #segCell .v::after{content:'?'}
-/* a standing rider has no speed or power to show */
-.hud.parked .reads{visibility:hidden}
+/* a standing rider has no speed or power to show: on the plinth and at the finish other cells take the readouts' place */
+.reads.alt[hidden],.hud.plate .reads:not(.alt){display:none}
+/* words instead of figures: smaller type in a row of the same height, so the picture above keeps its size */
+.reads.alt .v{display:flex;align-items:flex-end;font-size:clamp(16px,4.4cqw,26px);min-height:calc(clamp(18px,5.2cqw,30px) * 1.15)}
+@container (min-width:640px){
+  .reads.alt .v{font-size:clamp(22px,3.6cqw,32px);min-height:calc(clamp(26px,4.6cqw,40px) * 1.08)}
+}
 
 .handback{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap}
 .handback[hidden]{display:none}
@@ -54,13 +61,28 @@ body:has(.profile) .foot{padding-bottom:calc(20px + var(--prof-h))}
 .pacts{display:flex;flex-wrap:wrap;gap:8px;padding:2px 16px 8px}
 .pacts button{padding:6px 12px;font-size:14px}
 
-/* Über mich: the station of the way here that the ride passes now */
-.station{display:grid;gap:2px;margin:28px 0 0;font-family:var(--cond);line-height:1.15}
-.station[hidden]{display:none}
-.station span{font-size:15px;color:var(--muted)}
-.station span:empty{display:none}
-.station b{font-weight:600;font-size:clamp(30px,3.4vw,42px);color:var(--ink);text-wrap:balance}
-.live .station{position:sticky;top:calc(var(--nav) + var(--stage-h) + 20px)}
+/* Über mich: the stations of the way here as a route with stops; the one the ride passes is marked like the position on the profile */
+.waytrack{margin-top:40px}
+.way{background:var(--bg)}
+.way h3{margin:0 0 14px;font:600 20px/1.2 var(--cond);color:var(--muted)}
+.way ol{margin:0 0 0 4px;padding:0;list-style:none;border-left:1px solid var(--edge);font-size:16px;line-height:1.35}
+.way li{position:relative;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:0 14px;padding:7px 0 7px 20px;color:var(--muted)}
+.way li::before{content:'';position:absolute;left:-4px;top:calc(7px + .675em - 3.5px);width:7px;height:7px;border-radius:50%;background:var(--bg);border:1px solid var(--muted);box-sizing:border-box;transition:scale .15s}
+.way li.past::before{background:var(--muted)}
+.way li.now::before{background:var(--ink);border-color:var(--ink);scale:1.45}
+.way li.now{color:var(--ink)}
+.way .y{font-variant-numeric:tabular-nums;white-space:nowrap}
+.way b{font-weight:600;color:var(--ink)}
+.way .n::before{content:' · '}
+
+/* chart in the corner of the picture: steps of the step test, blocks of a session */
+.gauge{position:absolute;left:16px;bottom:12px;width:min(44%,230px);pointer-events:none;font-family:var(--cond);font-size:14px;line-height:1.2;color:var(--ink)}
+.gauge[hidden],html:not(.live) .gauge{display:none}
+.gauge span{display:block;margin-bottom:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gauge svg{display:block;width:100%;height:36px;overflow:visible}
+.gauge rect{fill:none;stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke}
+.gauge rect.now{fill:var(--ink);stroke:var(--ink)}
+.gauge line{stroke:var(--accent);stroke-width:1.5;vector-effect:non-scaling-stroke}
 
 /* Weitere Projekte: a short list after the large ones */
 h3.sec.more{margin:0 0 28px;color:var(--muted)}
@@ -70,8 +92,6 @@ h3.sec.more{margin:0 0 28px;color:var(--muted)}
 /* Without scripts or with reduced motion the stages stay an ordinary list */
 @media (prefers-reduced-motion:no-preference){
   .live .copy .stop{min-height:60svh}
-  .live .copy #rampio{min-height:150svh}
-  .live .copy #ueber{min-height:150svh}
   .live .copy .proj.small{min-height:45svh}
 }
 @media (prefers-reduced-motion:no-preference) and (max-width:959px) and (min-height:700px){
@@ -90,7 +110,12 @@ h3.sec.more{margin:0 0 28px;color:var(--muted)}
   .strip .stage{margin-bottom:calc(var(--view-h) - var(--strip-h))}
   /* every stop after the intro is read under the strip, so a jump lands below the strip, not below the full stage */
   .live .copy section,.live .copy .stop:not(#start){scroll-margin-top:calc(var(--nav) + var(--stage-h) - var(--view-h) + var(--strip-h) + 20px)}
-  .live.strip .station{top:calc(var(--nav) + var(--stage-h) - var(--view-h) + var(--strip-h) + 20px)}
+  .strip .gauge{left:12px;bottom:8px;width:40%;font-size:12.5px}
+  .strip .gauge span{margin-bottom:5px}
+  .strip .gauge svg{height:20px}
+  .strip .view .tag{font-size:12.5px}
+  .way ol{font-size:15px}
+  .way li{grid-template-columns:5.2em minmax(0,1fr);gap:0 10px;padding-left:16px}
   .strip .view .hint,.strip .view .cap{display:none}
   /* the sheet sits inside the stage's stacking context, so the profile would cover its last row */
   .stage>.panel{bottom:var(--prof-h)}
@@ -109,11 +134,18 @@ h3.sec.more{margin:0 0 28px;color:var(--muted)}
   /* only the current stage is named; the others show on hover */
   .plot a span{opacity:0;transition:opacity .15s}
   .plot a[aria-current] span,.plot a:hover span,.plot a:focus-visible span{opacity:1}
-  .live .station{top:calc(var(--nav) + 24px)}
   .copy .stop{scroll-margin-top:calc(var(--nav) + 24px)}
+}
+/* the list of stations stays in view while the ride passes them, if the window is tall enough for all of it */
+@media (min-width:960px) and (min-height:720px) and (prefers-reduced-motion:no-preference){
+  /* room for the list to stay while the stations pass; a sticky box cannot use its parent's padding */
+  .live .waytrack::after{content:'';display:block;height:42svh}
+  .live .way{position:sticky;top:calc(var(--nav) + 24px)}
 }
 @media (min-width:960px) and (prefers-reduced-motion:no-preference){
   .live .copy .stop{min-height:80svh}
+  /* the finish fills the window: nothing of the appendix shows until the reader scrolls on */
+  .live .copy #kontakt{min-height:calc(100svh - var(--nav) - var(--prof-h) - 24px)}
   .live .copy #rampio{min-height:190svh}
   .live .copy #rampio .body{position:sticky;top:calc(var(--nav) + 24px)}
 }
@@ -131,7 +163,9 @@ h3.sec.more{margin:0 0 28px;color:var(--muted)}
 
 /* Bauabschnitt 4: Bilder der Live-Seiten */
 .shot{display:block;margin-top:28px;border:1px solid var(--rule);line-height:0}
-.shot img,.shot video{display:block;width:100%;height:auto}
+/* pictures of the live sites sit a little back, so a light page does not glare on the black one; pointing at one brings it forward */
+.shot img,.shot video{display:block;width:100%;height:auto;opacity:.82;transition:opacity .2s}
+.shot:hover img,.shot:hover video,.shot:focus-visible img{opacity:1}
 .shot:hover{border-color:var(--muted)}
 .shot.phone{width:min(280px,72%);border-radius:18px;overflow:hidden}
 /* Rampio: text and image stay together while the step test runs; the image fills what the viewport leaves */
