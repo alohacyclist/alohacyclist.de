@@ -25,6 +25,8 @@ const SCENES = {
   bikefit: { ride: { power: 150, cad: 60 }, view: SIDE, guide: true, points: 1.5 },
   alltagsinstallation: { still: true, indoor: true, plinth: true, view: TOUR, fit: 1.2, orbit: 0.2, plate: 'exhibit' },
   ridtipp: { ride: { power: 250, seg: 1, surface: 'asphalt' } },
+  nazare: { ride: { power: 180 }, swell: true, fit: 1.4 },
+  spaceescape: { stars: true, fit: 1.15 },
   kontakt: { still: true, finish: true, fit: 1.4, plate: 'summary' },
 };
 
@@ -157,11 +159,13 @@ export function tick(dt) {
   /* past the finish line the bike keeps rolling for a while */
   sim.roll += (goal - sim.roll) * ease(scene.finish ? 0.5 : 4);
   sim.travel += ((scene.indoor ? 0 : 1) - sim.travel) * ease(3);
+  sim.ground += ((scene.stars ? 0 : 1) - sim.ground) * ease(3);
   sim.orbit = scene.orbit ?? 0;
   runIntervals(dt);
   if (scene.gauge) playhead(progress(idNow()));
   const on = !intro.active;
   drawExtras({ finish: on && !!scene.finish, guide: on && !!scene.guide, trainer: on && !!scene.trainer, plinth: on && !!scene.plinth,
+    swell: on && !!scene.swell, stars: on && !!scene.stars,
     signs: on && scene.signs ? { u: fraction * WAY.length, n: WAY.length } : null }, dt);
 }
 

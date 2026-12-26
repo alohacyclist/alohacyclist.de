@@ -10,7 +10,10 @@ import modelDe from '../model.de.html?raw';
 import modelEn from '../model.en.html?raw';
 import '../styles/ride.css';
 import shotRampio from '../assets/projects/rampio.png';
-import shotEtmal from '../assets/projects/etmal.png';
+import shotEtmalDe from '../assets/projects/etmal-de.png';
+import shotEtmalEn from '../assets/projects/etmal-en.png';
+import shotNazare from '../assets/projects/nazare.jpg';
+import shotSpace from '../assets/projects/space-escape.png';
 import shotRidtipp from '../assets/projects/ridtipp.png';
 import shotAlltag from '../assets/projects/alltagsinstallation.jpg';
 import bikefitVideo from '../assets/projects/bikefit.mp4?url';
@@ -30,7 +33,7 @@ const projects = [
   { id: 'rampio', shot: { src: shotRampio, kind: 'desk' }, links: [{ label: 'rampio.de', href: 'https://rampio.de' }] },
   {
     id: 'etmal',
-    shot: { src: shotEtmal, kind: 'desk' },
+    shot: { src: lang === 'en' ? shotEtmalEn : shotEtmalDe, kind: 'desk' },
     links: [
       { label: 'etmal.coach', href: 'https://etmal.coach' },
       { label: 'GitHub', href: 'https://github.com/alohacyclist/intervals-coach' },
@@ -55,6 +58,18 @@ const projects = [
     small: true,
     shot: { src: shotAlltag, kind: 'phone' },
     links: [{ label: 'alltagsinstallation.de', href: 'https://alltagsinstallation.de' }],
+  },
+  {
+    id: 'nazare',
+    small: true,
+    shot: { src: shotNazare, kind: 'desk' },
+    links: [{ label: 'nazaresimulator.vercel.app', href: 'https://nazaresimulator.vercel.app' }],
+  },
+  {
+    id: 'spaceescape',
+    small: true,
+    shot: { src: shotSpace, kind: 'desk' },
+    links: [{ label: 'GitHub', href: 'https://github.com/alohacyclist/the-space-escape' }],
   },
 ].map((p) => ({ ...p, ...t.projects[p.id] }));
 ---

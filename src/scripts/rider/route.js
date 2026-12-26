@@ -20,6 +20,9 @@ export const STAGES = [
   { id: 'ridtipp', w: 1.6, line: [[0.05, 0.18], [0.25, 0.4], [0.33, 0.38], [0.55, 0.66], [0.63, 0.64], [0.95, 1]] },
   { id: 'bikefit', w: 1, line: [[0.1, 0.84], [0.55, 0.42], [0.9, 0.2]] },
   { id: 'alltagsinstallation', w: 1.4, line: [[0.05, 0.14], [0.9, 0.14]] },
+  /* one wave that builds slowly and falls steeply; then a flight path up and back down */
+  { id: 'nazare', w: 1, line: [[0.05, 0.14], [0.5, 0.3], [0.72, 0.85], [0.8, 0.9], [0.86, 0.5], [0.95, 0.14]] },
+  { id: 'spaceescape', w: 1, line: [[0.05, 0.14], [0.3, 0.6], [0.5, 0.78], [0.7, 0.6], [0.95, 0.14]] },
   { id: 'kontakt', w: 0.8, line: [[0, 0.1], [1, 0.1]] },
 ];
 /* The stages with name and note in one language; a note may count something (stations, steps) */

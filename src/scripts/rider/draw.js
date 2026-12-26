@@ -198,7 +198,7 @@ function drawAir(V, x0) {
 
 /* Boden: Randlinien und Marken, die mit der Fahrgeschwindigkeit nach hinten laufen */
 function drawGround() {
-  const gIn = (intro.active ? smooth(1.2, 3.0, intro.t) : 1) * sim.travel;
+  const gIn = (intro.active ? smooth(1.2, 3.0, intro.t) : 1) * sim.travel * sim.ground;
   const gx = sim.zoomX - 0.09, gh = 2.4 + (sim.zoomR - RADIUS), gs = gh / 6, span = 2 * gh + 0.6;
   const rw = sim.roadHalf, tick = 0.17 * rw / 0.55;
   for (const z of [sim.zoomZ - rw, sim.zoomZ + rw]) for (let i = 0; i < 12; i++) {

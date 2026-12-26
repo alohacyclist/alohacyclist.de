@@ -1,17 +1,17 @@
-/* Things only some stages show: the station signs, the trainer, the plinth, the finish and the guide line at the knee */
+/* Things only some stages show: the station signs, the trainer, the plinth, the swell, the stars, the finish and the guide line at the knee */
 import { reduce, TAU } from './util.js';
 import { GROUND, RA, FA, WHEEL, legPose } from './pose.js';
 import { COL, Layer, rig, lineMats, sim, sign3 } from './scene.js';
 
 /* front lies over the bike (finish strip, knee guide), back behind it like the road */
-const front = new Layer(40, 1.5, 1, null, 0), back = new Layer(300, 1.2, 1, null, 0);
+const front = new Layer(40, 1.5, 1, null, 0), back = new Layer(460, 1.2, 1, null, 0);
 front.mesh.renderOrder = 9; back.mesh.renderOrder = 1.5;
 for (const layer of [front, back]) { rig.add(layer.mesh); lineMats.push(layer.mat); }
 
 const AHEAD = 1.7, BEHIND = -0.95;
 let finishX = AHEAD, shownU = 0;
 /* how far each prop has faded in, 0..1 */
-const shown = { signs: 0, trainer: 0, plinth: 0 };
+const shown = { signs: 0, trainer: 0, plinth: 0, swell: 0, stars: 0 };
 
 function ring(cx, cy, z, r, n, c, f, turn = 0) {
   for (let i = 0; i < n; i++) {
@@ -89,6 +89,63 @@ function drawFinish(x) {
 }
 
 /* Extension of the thigh past the knee: the angle between it and the shank is the flexion */
+/* Nazaré: the sea begins beyond the far edge of the road. One wave runs in towards it: a steep face in front, a long back
+   behind, flattening out before it reaches the road. Lines along the road show the height, ribs across it the shape. */
+const SEA = 6, SEA_HALF = 4.2, WAVE = 1.55, CREST = 0.22, ROWS = 12, RIBS = 9, STEPS = 11;
+let seaT = 0.42;
+const frac = v => v - Math.floor(v);
+const smooth01 = v => { const u = Math.min(1, Math.max(0, v)); return u * u * (3 - 2 * u); };
+/* height of the water at distance q (0 at the road, 1 far out) */
+function swellAt(q) {
+  const p = frac(q + seaT), shape = p < CREST ? smooth01(p / CREST) : (1 - (p - CREST) / (1 - CREST)) ** 2;
+  return WAVE * shape * smooth01(q / 0.3) * (1 - smooth01((q - 0.8) / 0.2) * 0.6);
+}
+function drawSwell(f, dt) {
+  if (!reduce) seaT = frac(seaT - dt * sim.spin * 0.11);
+  const z0 = -(sim.roadHalf + 0.9), c = COL.bike;
+  for (let k = 0; k < ROWS; k++) {
+    const q = k / (ROWS - 1), h = swellAt(q), z = z0 - q * SEA, lit = (0.22 + 0.5 * h / WAVE) * (1 - 0.5 * q) * f;
+    for (let i = 0; i < 6; i++) {
+      const xa = -SEA_HALF + i * SEA_HALF / 3, xb = xa + SEA_HALF / 3, m = (xa + xb) / 2 / SEA_HALF;
+      back.seg(xa, GROUND + h, z, xb, GROUND + h, z, c, lit * (1 - m * m));
+    }
+  }
+  /* the crest as one bright line */
+  const qc = frac(CREST - seaT), hc = swellAt(qc);
+  for (let i = 0; i < 6; i++) {
+    const xa = -SEA_HALF + i * SEA_HALF / 3, xb = xa + SEA_HALF / 3, m = (xa + xb) / 2 / SEA_HALF;
+    back.seg(xa, GROUND + hc, z0 - qc * SEA, xb, GROUND + hc, z0 - qc * SEA, c, 1.25 * hc / WAVE * (1 - m * m) * f);
+  }
+  const gap = 2 * SEA_HALF / RIBS;
+  for (let j = 0; j < RIBS; j++) {
+    const x = frac((j * gap - sim.road * 0.35) / (2 * SEA_HALF)) * 2 * SEA_HALF - SEA_HALF, edge = 1 - (x / SEA_HALF) ** 2;
+    for (let i = 0; i < STEPS; i++) {
+      const qa = i / STEPS, qb = (i + 1) / STEPS, ha = swellAt(qa), hb = swellAt(qb);
+      back.seg(x, GROUND + ha, z0 - qa * SEA, x, GROUND + hb, z0 - qb * SEA, c, (0.14 + 0.3 * (ha + hb) / 2 / WAVE) * (1 - 0.5 * qa) * edge * f);
+    }
+  }
+}
+
+/* The Space Escape: no road, stars all around that pass with the riding speed, the near ones faster and as longer streaks;
+   three rocks tumble by on the far side, as in the game */
+const STARS = Array.from({ length: 90 }, (_, i) => {
+  const r = k => frac(Math.sin((i + 1) * (12.9898 + k * 78.233)) * 43758.5453);
+  const z = -5.5 + 8 * r(1);
+  return { x: r(0) * 12, y: GROUND - 0.9 + 4 * r(2), z: Math.abs(z) < 0.45 ? z - 1 : z, near: 0.25 + 0.95 * r(3), lit: 0.3 + 0.7 * r(4) };
+});
+const ROCKS = [{ x: 2, y: 1.35, z: -2.6, r: 0.2, n: 5, v: 0.5 }, { x: 7, y: 0.25, z: -3.8, r: 0.31, n: 7, v: 0.32 }, { x: 10.4, y: 1.9, z: -4.6, r: 0.24, n: 6, v: 0.4 }];
+function drawStars(f) {
+  const edge = x => 1 - (x / 6) ** 4;
+  for (const s of STARS) {
+    const x = frac((s.x - sim.road * s.near) / 12) * 12 - 6, len = 0.02 + 0.3 * sim.blur * s.near;
+    back.seg(x, s.y, s.z, x + len, s.y, s.z, COL.bike, s.lit * edge(x) * f);
+  }
+  for (const k of ROCKS) {
+    const x = frac((k.x - sim.road * k.v) / 12) * 12 - 6;
+    ring(x, GROUND + k.y, k.z, k.r, k.n, COL.thin, edge(x) * f * 1.6, sim.road * k.v * 0.9);
+  }
+}
+
 function drawKneeGuide() {
   const { hip, knee } = legPose(sim.crank, sim.saddleH);
   const dx = knee[0] - hip[0], dy = knee[1] - hip[1], k = 0.26 / Math.hypot(dx, dy);
@@ -99,16 +156,18 @@ function drawKneeGuide() {
 }
 
 /* signs: { u, n } or null; the other entries are switches */
-export function drawExtras({ finish, guide, signs, trainer, plinth }, dt) {
+export function drawExtras({ finish, guide, signs, trainer, plinth, swell, stars }, dt) {
   const ease = rate => (reduce ? 1 : 1 - Math.exp(-dt * rate));
   finishX = finish ? finishX + (BEHIND - finishX) * ease(0.8) : AHEAD;
-  for (const [key, on] of [['signs', !!signs], ['trainer', trainer], ['plinth', plinth]]) shown[key] += ((on ? 1 : 0) - shown[key]) * ease(4);
+  for (const [key, on] of [['signs', !!signs], ['trainer', trainer], ['plinth', plinth], ['swell', swell], ['stars', stars]]) shown[key] += ((on ? 1 : 0) - shown[key]) * ease(4);
   if (signs) shownU = shown.signs < 0.05 ? signs.u : shownU + (signs.u - shownU) * ease(7);
   front.begin(); back.begin();
   sim.signAt = -1;
   if (signs && shown.signs > 0.01) drawSigns(shownU, signs.n, shown.signs);
   if (shown.trainer > 0.01) drawTrainer(shown.trainer);
   if (shown.plinth > 0.01) drawPlinth(shown.plinth);
+  if (shown.swell > 0.01) drawSwell(shown.swell, dt);
+  if (shown.stars > 0.01) drawStars(shown.stars);
   if (finish) drawFinish(finishX);
   if (guide) drawKneeGuide();
   front.end(); back.end();

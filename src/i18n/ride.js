@@ -11,6 +11,8 @@ export const RIDE = {
       ridtipp: { label: 'Ridtipp', note: 'Bergetappe nach Alpe d’Huez' },
       bikefit: { label: 'BikeFit', note: 'Kniewinkel im Blick' },
       alltagsinstallation: { label: 'Alltagsinstallation', note: 'Rundgang im Museum' },
+      nazare: { label: 'Nazaré', note: 'eine große Welle' },
+      spaceescape: { label: 'Space Escape', note: 'wo alles anfing' },
       kontakt: { label: 'Ziel', note: 'Kontakt' },
     },
     /* Stations of the way here, in order; year is left out where it is not known */
@@ -73,6 +75,8 @@ export const RIDE = {
       ridtipp: { label: 'Ridtipp', note: 'mountain stage to Alpe d’Huez' },
       bikefit: { label: 'BikeFit', note: 'knee angle in view' },
       alltagsinstallation: { label: 'Alltagsinstallation', note: 'a tour of the museum' },
+      nazare: { label: 'Nazaré', note: 'one big wave' },
+      spaceescape: { label: 'Space Escape', note: 'where it all began' },
       kontakt: { label: 'Finish', note: 'Contact' },
     },
     stations: [

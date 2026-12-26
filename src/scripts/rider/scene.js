@@ -100,6 +100,8 @@ export const sim = { saddleH: 0.735, crank: 1.15, wheel: 0, road: 0, spin: 0, pl
   /* travel: share of the road that moves under the bike (0 on the trainer and on the plinth), front: angle of the front wheel,
      orbit: turn of the camera in rad/s, signAt: station whose sign is in the picture */
   travel: 1, front: 0, orbit: 0, signAt: -1,
+  /* ground: how much of the road is drawn (0 out in space) */
+  ground: 1,
   /* how much of the spokes the turning blurs away, 0..1, rear and front wheel */
   blur: 0, blurFront: 0,
   /* the visit's ride so far: metres, seconds in motion, joules */
