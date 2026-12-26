@@ -24,6 +24,8 @@ function frame(now) {
   sim.crank += cadNow() / 60 * TAU * sim.spin * sim.pedal * dt; sim.wheel += rolled / WHEEL;
   /* on the trainer the rear wheel turns, the front wheel and the road stand still */
   sim.front += rolled * sim.travel / WHEEL; sim.road += rolled * sim.travel;
+  /* full blur from about 14 km/h */
+  sim.blur = Math.min(1, ride.v * sim.spin * sim.roll / WHEEL / 12); sim.blurFront = sim.blur * sim.travel;
   if (!intro.active) { sim.dist += rolled; sim.time += dt * sim.spin * sim.roll; sim.work += powerNow() * dt * sim.spin * sim.pedal; }
   /* Steigung: die Gruppe dreht sich um den Punkt auf der Straße unter dem Tretlager */
   tilt += (Math.atan(eff.grade / 100) - tilt) * (reduce ? 1 : 1 - Math.exp(-dt * 5));
