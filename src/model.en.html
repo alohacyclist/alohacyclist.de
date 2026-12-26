@@ -1,0 +1,81 @@
+<section class="about" id="modell">
+      <h2 class="sec">Model and sources</h2>
+      <p>Speed follows from a power balance: the power at the crank covers air resistance, rolling resistance, bearing friction and the pull of the slope. The model is from Martin et al. (1998), where it was checked against power measurements on the road (R² = 0.97). What applies here is the case of steady riding, without acceleration.</p>
+      <p class="formula">P = [ ½·ρ·CdA·u·(v + W·cos α)·v + Crr·m·g·cos θ·v + (0.091 + 0.0087·v)·v + m·g·sin θ·v + V<sub>cobbles</sub> ] / 0.97698<br>u = √[ (v + W·cos α)² + (W·sin α)² ] &nbsp; apparent wind from riding speed v, wind speed W and wind direction α</p>
+      <details class="fold">
+      <summary>Sources for the riding model</summary>
+      <dl class="src">
+        <dt data-k="martin">Power model, chain efficiency 97.698%, bearing friction</dt>
+        <dd><a href="https://collections.lib.utah.edu/ark:/87278/s6jd5f71">Martin, Milliken, Cobb, McFadden &amp; Coggan (1998)</a>, J Appl Biomech 14(3), 276–291. Figures taken from secondary sources; the original text still has to be checked against them.</dd>
+        <dt data-k="cda">CdA 0.32 m² on the hoods, 0.26 m² in the drops</dt>
+        <dd>Wind tunnel values by Kyle &amp; Burke, cited in <a href="https://core.ac.uk/download/83234469.pdf">Crouch, Burton, LaBry &amp; Blair (2017)</a>, Sports Engineering, table 4. Moving to the drops lowers the drag there by 15 to 20%.</dd>
+        <dt data-k="wind">Wind from any direction</dt>
+        <dd>Braking force in the direction of travel = ½·ρ·CdA·u²·cos β with apparent wind u and yaw angle β: <a href="https://www.jsc-journal.com/index.php/JSC/article/view/168">Isvan (2015)</a>, J Sci Cycling 4(1), 42–50. CdA stays the same here at every yaw angle. The paper itself calls the angle-dependent variant unvalidated, and the side force is not included.</dd>
+        <dt data-k="reihe">Drafting in a line of four: 4%, 42%, 48% and 47% less air resistance in positions 1 to 4</dt>
+        <dd>Mean values of a field measurement of the team pursuit in the Manchester velodrome: <a href="https://journals.sagepub.com/doi/full/10.1177/1754337117692280">DOI 10.1177/1754337117692280</a>. The factor acts only on air resistance, so the saving shrinks on a climb. The measurement was taken in pursuit position; here the value is carried over to the road bike position. Other studies find between about 23% and 49% for the second rider, depending on position, gap and method. There are no documented values for crosswind.</dd>
+        <dt data-k="peloton">Peloton of 121 riders: 84% at the front, 59–67% on the front outer edge, 35% in the third row, 5–10% in the rear middle</dt>
+        <dd>Wind tunnel and CFD for a dense bunch in 17 rows at 54 km/h: <a href="https://doi.org/10.1016/j.jweia.2018.06.011">Blocken et al. (2018)</a>, J Wind Eng Ind Aerodyn. Only the values named in the text are used, with the mean for the ranges. The values per rider appear there only in figures. There is no measurement for other bunch sizes, which is why the group size cannot be set continuously. The gaps in the picture are chosen; the study does not give figures for them.</dd>
+        <dt data-k="moto">Behind the motorcycle: 52%, 77%, 88% and 93% of the air resistance at gaps of 2.64 m, 10 m, 30 m and 50 m</dt>
+        <dd>Wind tunnel and CFD: <a href="https://doi.org/10.1007/s12283-020-00332-z">Blocken, Malizia, van Druenen &amp; Gillmeier (2020)</a>, Sports Engineering 23, 19. Between the four measured points the slider interpolates linearly and marks the value with “~”.</dd>
+        <dt data-k="auto">Behind the car: about 80% at 10 m and about 93% at 40 m</dt>
+        <dd><a href="https://doi.org/10.1016/j.jweia.2023.105353">Blocken, Gillmeier, Malizia &amp; van Druenen (2023)</a>, J Wind Eng Ind Aerodyn 234, 105353. The two values are taken from the abstract; I did not have the full text with further gaps. Linear in between.</dd>
+        <dt data-k="air">Air flow behind the vehicle</dt>
+        <dd>A schematic drawing, not a flow simulation. Only the speed of the air on the axis is documented: u/v = √(share of drag at the given gap), derived from the measured values above. Shape, width and turbulence of the air pocket are drawn, not measured.</dd>
+        <dt data-k="pflaster">Cobbles: vibration loss V = 0.298 · 0.250 · p · v² in watts (p in bar, v in km/h, seated)</dt>
+        <dd><a href="https://repository.tudelft.nl/record/uuid:c33246b4-b42e-49cb-b042-c0b7ee4a0ac0">Vázquez Fernández (2025)</a>, master’s thesis at TU Delft, as a <a href="https://doi.org/10.21203/rs.3.rs-10390782/v1">preprint</a> with Dell’Orto &amp; Moore (2026), not yet peer-reviewed. Measured with one rider (100 kg), 28 mm tires, wooden slats 20 mm high in place of cobbles, 10 to 30 km/h and 3.5 to 5.5 bar; R² = 0.883. Individual measured points lie well off the model (164 W measured against 235 W calculated at 3.5 bar and 30 km/h). The loss is added here to the rolling resistance of the smooth surface. What holds up is the direction: on cobbles higher pressure costs power, on a smooth surface it saves power. Above 30 km/h the model is extrapolated and probably yields losses that are too high; the best times of the pros cannot be reached with it.</dd>
+        <dt data-k="druck">Tire pressure on asphalt and gravel: effect not documented</dt>
+        <dd>Measurement with a bicycle trailer on asphalt and clinker, 26 and 28 mm, 4.8 to 6.0 bar: surface and speed have a significant effect, pressure and tire width do not. <a href="https://repository.tudelft.nl/file/File_ed875808-b5b5-44f4-870a-baeb63d9405f">Dijkman (2024)</a>, master’s thesis at TU Delft. The pressure slider is therefore switched off there. The same thesis measures only 0.0016 to 0.0021 for racing tires on asphalt and itself considers that rather too low.</dd>
+        <dt data-k="glatt">Rolling resistance and tire pressure on a smooth surface</dt>
+        <dd>Cr = 0.1071 · p<sup>−0.477</sup> with p in kPa, measured from 150 to 1200 kPa in an indoor corridor: <a href="https://www.tandfonline.com/doi/abs/10.1080/001401399185009">Grappe et al. (1999)</a>, Ergonomics 42(10), 1361–1371.</dd>
+        <dt data-k="rau">Rolling resistance on asphalt 0.0122, fine gravel 0.0147, coarse gravel 0.0183</dt>
+        <dd>Field measurement, <a href="https://www.researchgate.net/publication/305080763_What_is_Slowing_Me_Down_Estimation_of_Rolling_Resistances_During_Cycling">“What is Slowing Me Down?”</a>, Procedia Engineering (2016). A different bike than in Grappe, so not directly comparable with the smooth surface. For racing tires the asphalt value is high: with “smooth” the rider reaches 32:44 on Alpe d’Huez at 7 W/kg and 65 kg, the best time is 32:26. With “asphalt” he needs two minutes longer.</dd>
+        <dt data-k="rho">Air density on the Alpine routes</dt>
+        <dd>Standard atmosphere according to ISO 2533 for the mean altitude of the route: ρ = 1.225 · (1 − 2.25577·10⁻⁵ · h)<sup>4.2559</sup>. Otherwise 1.225 kg/m³.</dd>
+        <dt data-k="ge">Energy use</dt>
+        <dd>Work = power × time. The range in kcal results from gross efficiencies of 20.4% and 21.9%, measured in trained cyclists over one hour at 315 to 342 W. For other power levels it is an extrapolation, and it does not apply to short peak efforts: <a href="https://www.thieme-connect.com/products/ejournals/pdf/10.1055/s-2007-1021038.pdf">Horowitz, Sidossis &amp; Coyle (1994)</a>, Int J Sports Med 15(3), 152–157.</dd>
+        <dt data-k="knie">Knee flexion at bottom dead center, 30 to 40°</dt>
+        <dd>Recommendation for dynamic measurement at high intensity: <a href="https://pubmed.ncbi.nlm.nih.gov/31834181/">review of bike fitting (2019)</a>.</dd>
+        <dt data-k="seg">Thigh 25.4% and lower leg 23.3% of body height</dt>
+        <dd><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10702241/table/T1">Anthropometry table</a>, Front. Bioeng. Biotechnol. (2023); here for 1.80 m.</dd>
+      </dl>
+      </details>
+      <details class="fold">
+      <summary>Routes and best times</summary>
+      <p>The time applies to steady riding at fixed power over the mean gradient, with a flying start. The Strava best times (KOM) are entered by hand, with the date of the ride or of retrieval. They may have been beaten since, and many come from races with drafting.</p>
+      <dl class="src" id="segSrc">
+        <dt>Alpe d’Huez: 12.02 km, 1,047 m of climbing · KOM 32:26, Tadej Pogačar, 24 Jul 2026</dt>
+        <dd>Segment data from <a href="https://www.cyclingnews.com/pro-cycling/teams-riders/tadej-pogacar-beats-nearly-30-year-old-alpe-dhuez-climbing-record-set-by-marco-pantani/">Cyclingnews</a>, leaderboard from <a href="https://www.tour-magazin.de/profi-radsport/tour-de-france-2026-fans-strava/">TOUR</a> (5 Aug 2026).</dd>
+        <dt>Mont Ventoux from Bédoin: 20.74 km, 1,569 m of climbing · KOM 53:47, Tadej Pogačar, 22 Jul 2025</dt>
+        <dd><a href="https://www.cyclingweekly.com/news/kom-history-made-tadej-pogacar-sets-new-record-on-mont-ventoux-during-stage-16-of-the-tour-de-france">Cycling Weekly</a>.</dd>
+        <dt>Col du Galibier via the Lautaret: 22.86 km, 1,182 m of climbing · KOM 50:39, Tadej Pogačar, 2 Jul 2024</dt>
+        <dd><a href="https://www.mon-sejour-en-montagne.com/experience/qui-pourra-battre-tadej-pogacar-ses-kom-sur-strava-dans-les-alpes-les-pyrenees-et-le-massif-central/">mon-sejour-en-montagne.com</a>.</dd>
+        <dt>Stelvio Pass from Prato: 23.6 km, 1,823 m of climbing · KOM 1:08:27, Jack Burke, autumn 2024</dt>
+        <dd><a href="https://www.tour-magazin.de/en/training/famous-climbs-and-their-conquerors-jack-burke-stelvio-pass/">TOUR</a> (4 Apr 2025). The elevation gain comes from Strava and is considered inaccurate there.</dd>
+        <dt>Sa Calobra: 9.4 km at 7% · KOM 22:46, Tom Pidcock, 18 Dec 2022</dt>
+        <dd><a href="https://road.cc/content/news/tom-pidcock-smashes-sa-calobra-kom-298121">road.cc</a>, still listed there as the best time in September 2024. According to Strava, Pidcock rode 386 W at 58 kg; with these values and the surface “smooth” the rider here reaches 23:47 at 385 W, one minute more than was ridden.</dd>
+        <dt>Col de la Madone: 9.86 km, 683 m of climbing · KOM 23:52, Tadej Pogačar, 17 Sep 2023</dt>
+        <dd><a href="https://www.mon-sejour-en-montagne.com/experience/qui-pourra-battre-tadej-pogacar-ses-kom-sur-strava-dans-les-alpes-les-pyrenees-et-le-massif-central/">mon-sejour-en-montagne.com</a>.</dd>
+        <dt>Coll de Rates: 6.43 km, 347 m of climbing · KOM 11:57, Tadej Pogačar, 19 Dec 2025</dt>
+        <dd><a href="https://www.cyclingweekly.com/racing/merry-christmas-tadej-pogacar-smashes-his-own-strava-kom-on-coll-de-rates">Cycling Weekly</a>.</dd>
+        <dt>Mur de Huy: 1.3 km at 9.6% · KOM 2:43, Paul Seixas, 22 Apr 2026</dt>
+        <dd>Climb from <a href="https://www.cyclingnews.com/races/la-fleche-wallonne-2023/elite-men/live-report">Cyclingnews</a>, time and best-time status from <a href="https://www.idlprocycling.com/cycling/strava-times-dont-lie-seixas-faster-than-pogacar-on-mur-de-huy">IDL Pro Cycling</a>. The 2:43 is given there as the climbing time; whether the Strava segment measures exactly the same stretch is not documented.</dd>
+        <dt>Koppenberg: 63 m of climbing at 10.8% · KOM 1:38, Tadej Pogačar, 6 Apr 2025</dt>
+        <dd>Climb from <a href="https://zwiftinsider.com/portal/koppenberg/">Zwift Insider</a>, best time from <a href="https://cyclingweekly.com/news/tadej-pogacar-bags-handful-of-strava-koms-in-tour-of-flanders-onslaught">Cycling Weekly</a>. Whether it still stands is open.</dd>
+        <dt>Paterberg: 0.37 km, 45 m of climbing · KOM 0:44, Jens V., retrieved 29 Nov 2026</dt>
+        <dd>Segment and leaderboard from <a href="https://veloviewer.com/segments/640400">VeloViewer</a>, read there on 29 Nov 2026. VeloViewer gives a mean gradient of 13%; length and elevation gain yield 12.3%, and the calculation uses the latter.</dd>
+        <dt>Oude Kwaremont, cobbled section: 1.48 km, 64 m of climbing · KOM 2:49, Tadej Pogačar, 6 Apr 2025</dt>
+        <dd>Segment from <a href="https://zwiftinsider.com/portal/oude-kwaremont/">Zwift Insider</a>, best time from <a href="https://www.cyclingnews.com/news/tadej-pogacar-sweeps-up-strava-records-and-makes-monument-history-with-tour-of-flanders-victory">Cyclingnews</a>.</dd>
+        <dt>Arenberg Forest: 2.2 km, 12 m of climbing, −1% on average · KOM 2:46, Tom Mazzone, retrieved 29 Nov 2026</dt>
+        <dd>Segment and leaderboard from <a href="https://veloviewer.com">VeloViewer</a>, read there on 29 Nov 2026. Behind him: Alex Paton 2:50, Stefan Bissegger and Tadej Pogačar 2:55 each, Wout van Aert 2:56.</dd>
+        <dt>Carrefour de l’Arbre: 1.97 km, 2 m of climbing · KOM 2:48, retrieved 29 Nov 2026</dt>
+        <dd>Length from <a href="https://cyclinguptodate.com/cycling/despite-puncture-van-aert-clocks-fastest-carrefour-de-larbre-time-and-takes-strava-kom-at-paris-roubaix">CyclingUpToDate</a>, elevation gain and best time from <a href="https://veloviewer.com/segments/642996">VeloViewer</a>, which does not name the rider. In 2023 Wout van Aert was at 2:50.</dd>
+        <dt>Montmartre, Rue Lepic: 1.1 km at 5.9% · best time not verified</dt>
+        <dd>Figure given by the Tour organizer, according to <a href="https://www.cyclingnews.com/news/the-2025-tour-de-france-will-climb-montmartre-just-6km-from-the-finish-on-final-stage">Cyclingnews</a>. Calculated as continuous cobbles; the exact share of cobbles is not documented.</dd>
+      </dl>
+      </details>
+      <details class="fold">
+      <summary>Assumptions and gaps</summary>
+      <p><strong>Assumptions without a source:</strong> Frame geometry, torso and arm lengths, hip position on the saddle and the course of the foot angle are simplified choices. The knee angle is therefore a model value. The bike weight is fixed at 8 kg. All drafting values were measured at around 54 km/h in still air and apply here at every speed.</p>
+      <p><strong>Deliberately left out:</strong> Trucks and vans, because I found no measurement for cyclists behind them. Champs-Élysées, Hautacam, Tourmalet, Poggio and Cipressa, because either the segment data or a clearly attributed best time is missing there. Pelotons of other sizes and crosswind while drafting, because there are no figures for them.</p>
+      </details>
+    </section>

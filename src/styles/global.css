@@ -7,6 +7,8 @@
   --ink:#ECEAE4;
   --muted:#8D8B86;
   --rule:#262626;
+  /* outline of things to press: 3:1 against the background, which the hairline is not */
+  --edge:#6B6964;
   --accent:#FF9044;
   --text:'Sofia Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   --cond:'Sofia Sans Condensed','Sofia Sans','Arial Narrow',system-ui,sans-serif;
@@ -27,6 +29,9 @@ a:hover{text-decoration-color:var(--ink)}
 .nav a:hover{color:var(--ink)}
 .nav .brand{font-family:var(--cond);font-weight:800;font-size:22px;line-height:1;color:var(--ink)}
 .nav ul{display:flex;gap:clamp(16px,3vw,32px);list-style:none;margin:0;padding:0}
+/* the other language: set apart from the section links by a hairline */
+.nav .lang{border-left:1px solid var(--rule)}
+.nav .lang a{padding-left:clamp(16px,3vw,32px);font-family:var(--cond);font-weight:600;letter-spacing:.04em;color:var(--ink)}
 
 /* ---------- Bühne: Fahrer ohne Rahmen, darunter die Instrumentenleiste ---------- */
 .shell{padding-top:var(--nav)}
@@ -52,17 +57,18 @@ a:hover{text-decoration-color:var(--ink)}
 
 .vbtns{position:absolute;top:10px;right:10px;display:flex;gap:2px;z-index:2}
 .vbtns.left{right:auto;left:12px;gap:6px}
-.vbtns button{display:grid;place-items:center;width:38px;height:38px;padding:0;color:var(--muted);background:transparent;border:0;border-radius:50%;cursor:pointer;transition:color .15s}
-.vbtns button:hover{color:var(--ink)}
+.vbtns button{display:grid;place-items:center;width:38px;height:38px;padding:0;color:var(--ink);background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--edge);border-radius:50%;cursor:pointer;transition:border-color .15s}
+.vbtns button:hover{border-color:var(--ink)}
 .vbtns svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .vbtns .i-play{display:none}
 .vbtns .paused .i-play{display:block}
 .vbtns .paused .i-pause{display:none}
-.vbtns .main{position:relative;color:var(--bg);background:var(--ink)}
+.vbtns .main{position:relative;color:var(--bg);background:var(--ink);border-color:var(--ink)}
 .vbtns .main:hover{color:var(--bg)}
 .vbtns .main.pulse::before,.vbtns .main.pulse::after{content:"";position:absolute;inset:0;border:1px solid var(--ink);border-radius:50%;pointer-events:none;animation:pulse 2s ease-out infinite}
 .vbtns .main.pulse::after{animation-delay:1s}
-@keyframes pulse{0%{transform:scale(1);opacity:.8}75%,100%{transform:scale(1.9);opacity:0}}
+/* the rings stay inside the picture's edge */
+@keyframes pulse{0%{transform:scale(1);opacity:.8}75%,100%{transform:scale(1.42);opacity:0}}
 
 /* Instrumentenleiste: eine Zeile Messwerte unter einer Haarlinie, keine Kästen */
 .hud{grid-row:2;grid-column:1/-1;container-type:inline-size;border-top:1px solid var(--rule);font-family:var(--cond)}
@@ -72,7 +78,7 @@ a:hover{text-decoration-color:var(--ink)}
 .cell[hidden]{display:none}
 .cell .k{font-size:13px;line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cell .v{font-weight:600;font-size:clamp(18px,5.2cqw,30px);line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.cell .v small{font-weight:400;font-size:.45em;color:var(--muted)}
+.cell .v small{font-weight:400;font-size:max(.45em,12px);color:var(--muted)}
 .cell .v small:empty{display:none}
 .cell .s{font-size:13px;line-height:1.25;color:var(--muted);font-variant-numeric:tabular-nums;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
 .cell .s.off,.assume .off{color:var(--ink)}
@@ -132,13 +138,15 @@ h1{margin:0;font-family:var(--cond);font-weight:800;font-size:clamp(64px,8.2vw,1
 .links{margin:30px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;font-size:16px}
 .links a.primary{display:inline-block;padding:12px 24px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
 .links a.primary:hover{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--ink)}
+/* what the rider is, set apart from the lines about me */
+.aside{margin:30px 0 0;font-size:16px;line-height:1.5;color:var(--muted)}
 
 h2.sec{margin:0 0 32px;font-family:var(--cond);font-weight:600;font-size:22px;line-height:1.2;color:var(--muted)}
 h3.sec{margin:40px 0 0;font-family:var(--cond);font-weight:600;font-size:20px;color:var(--ink)}
 .proj{padding:0 0 64px}
 .proj:last-child{padding-bottom:0}
-.proj .st{margin:0 0 8px;font-size:15px;line-height:1.3;color:var(--muted)}
-.proj .st b{font-weight:600;color:var(--ink)}
+.proj .st,.job .st{margin:0 0 8px;font-size:15px;line-height:1.3;color:var(--muted)}
+.proj .st b,.job .st b{font-weight:600;color:var(--ink)}
 .proj h3{margin:0;font-family:var(--cond);font-weight:600;font-size:clamp(30px,3vw,40px);line-height:1.04;text-wrap:balance}
 .proj p{margin:14px 0 0}
 .meta{margin:16px 0 0;display:flex;gap:12px;font-size:15px}
@@ -146,6 +154,18 @@ h3.sec{margin:40px 0 0;font-family:var(--cond);font-weight:600;font-size:20px;co
 .meta dd{margin:0}
 .proj .links2{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:16px}
 .about p{margin:0 0 14px}
+/* Erfahrung: jobs set like the small projects, then education and skills as two-column lists */
+.job{padding:0 0 48px}
+.job h3{margin:0;font-family:var(--cond);font-weight:600;font-size:clamp(26px,2.4vw,32px);line-height:1.04}
+.job p{margin:12px 0 0}
+.did{margin:14px 0 0;padding:0;list-style:none;font-size:16.5px;line-height:1.5}
+.did li{position:relative;margin-top:8px;padding-left:20px}
+.did li::before{content:'';position:absolute;left:0;top:.75em;width:9px;height:1px;background:var(--muted)}
+.facts{margin:0 0 48px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 22px;font-size:16px;line-height:1.45}
+.facts:last-child{margin-bottom:0}
+.facts dt{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.facts dd{margin:0}
+.facts dd b{font-weight:600}
 .formula{margin:0 0 22px;font-family:var(--cond);font-size:17px;line-height:1.5;color:var(--ink)}
 .src{margin:0 0 18px;font-size:15.5px;line-height:1.5}
 .src dt{margin-top:14px;font-family:var(--cond);font-weight:600;font-size:16px;color:var(--ink)}
@@ -157,9 +177,13 @@ h3.sec{margin:40px 0 0;font-family:var(--cond);font-weight:600;font-size:20px;co
 .fold[open]{padding-bottom:10px}
 .contact{container-type:inline-size}
 .contact p{margin:0}
+.contact .ask{margin:0 0 18px;font-size:20px;line-height:1.4}
 .contact .mail{display:inline-block;font-family:var(--cond);font-weight:800;font-size:clamp(22px,8.4cqw,48px);line-height:1.05;text-decoration:none;overflow-wrap:anywhere}
 .contact .mail:hover{text-decoration:underline;text-decoration-thickness:2px}
-.contact .place{margin:14px 0 0;font-size:15px;color:var(--muted)}
+.contact .place{margin:18px 0 0;font-size:16px;color:var(--muted)}
+.contact .bye{margin:56px 0 0;font:600 20px/1.2 var(--cond);color:var(--muted)}
+/* what follows the finish is the appendix */
+#modell{padding-top:56px;border-top:1px solid var(--rule)}
 
 .foot{border-top:1px solid var(--rule);padding:20px clamp(20px,5vw,56px);display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;font-size:14px;color:var(--muted)}
 .foot nav{display:flex;gap:20px}
@@ -170,10 +194,27 @@ h3.sec{margin:40px 0 0;font-family:var(--cond);font-weight:600;font-size:20px;co
 .legal h2{margin:36px 0 8px;font-family:var(--cond);font-weight:600;font-size:20px;line-height:1.2;color:var(--ink)}
 .legal p,.legal address{margin:0 0 12px;font-style:normal}
 
+/* phone: the links stay, set tighter and tall enough to tap; the narrowest screens drop the name for them */
 @media (max-width:640px){
-  .nav ul{display:none}
+  .nav{gap:12px}
+  .nav .brand{font-size:20px}
+  .nav ul{gap:14px}
+  .nav li a{display:block;padding:13px 0;white-space:nowrap}
+  .nav .lang a{padding:13px 8px;margin-right:-8px}
+}
+@media (max-width:389px){
+  .nav{gap:8px;font-size:14px}
+  .nav .brand{font-size:18px}
+  .nav ul{gap:10px}
+}
+@media (max-width:349px){
+  .nav .brand{display:none}
+  .nav ul{flex:1;justify-content:space-between}
 }
 @media (max-width:959px){
+  /* the first screen shows the rider and the name */
+  :root{--view-h:max(30svh,190px)}
+  .intro{padding-top:26px}
   .cell:not(.segcell) .s{display:none}
   .segcell .s{-webkit-line-clamp:1;line-clamp:1}
   .hint,.cap{font-size:12px;bottom:7px}
@@ -186,6 +227,7 @@ h3.sec{margin:40px 0 0;font-family:var(--cond);font-weight:600;font-size:20px;co
   .shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .stage{order:2;align-self:start;height:var(--stage-h);grid-template-rows:minmax(0,1fr) auto}
   .view{height:auto;min-height:0}
+  .live .contact{display:flex;flex-direction:column;justify-content:center}
   .srcnow{max-height:230px}
   .copy{padding-right:24px}
   .copy section,.copy header{scroll-margin-top:calc(var(--nav) + 24px)}

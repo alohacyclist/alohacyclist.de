@@ -30,6 +30,8 @@ function orbit(yaw, pitch) {
 }
 export function updateCamera(dt) {
   if (goal && !dragging) approach(dt);
+  /* a stage may walk the camera around the rider; a drag takes over and the walk goes on from there */
+  else if (sim.orbit && !dragging && !reduce) { off.applyAxisAngle(UP, sim.orbit * dt); off.normalize(); }
   if (!dragging && (Math.abs(velYaw) > 1e-3 || Math.abs(velPitch) > 1e-3)) {
     orbit(velYaw * dt, velPitch * dt);
     const f = Math.exp(-dt * 5); velYaw *= f; velPitch *= f;

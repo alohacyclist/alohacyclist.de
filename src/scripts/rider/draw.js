@@ -1,7 +1,7 @@
 import { TAU, DEG, clamp, smooth, lerp3 } from './util.js';
 import { WHEEL, TORSO, UPPER, FORE, RA, FA, ST, HT, HB, STEM, CL, GROUND, joint, legPose } from './pose.js';
 import { ride, PITCH, PELO, PEL_ROWS, ROWP, LAT, VEH, draftAt } from './physics.js';
-import { COL, intro, RADIUS, ground, thin, bike, rider, packThin, packBike, packBody, crowdL, vehL, airL, airHot, glowMat,
+import { COL, intro, RADIUS, ground, thin, bike, rider, skull, packThin, packBike, packBody, crowdL, vehL, airL, airHot, glowMat,
   kps, kpAt, pop, headEdges, sim, knee3, wind3, gap3 } from './scene.js';
 
 function circle(L, cx, cy, z, r, n, c, rot = 0) {
@@ -19,16 +19,27 @@ function drawFrame(Lb, cb, h) {
   B(HT, 0, STEM, 0); B(STEM, 0, CL, 0); B(CL, -0.2, CL, 0.2);
   const hood = [0.545, 0.622], tip = [0.58, 0.665], d1 = [0.585, 0.565], d2 = [0.57, 0.495], d3 = [0.5, 0.475];
   for (const s of [-0.2, 0.2]) { B(CL, s, hood, s); B(hood, s, tip, s); B(hood, s, d1, s); B(d1, s, d2, s); B(d2, s, d3, s); }
-  const post = [sx, sy - 0.035], sr = [sx - 0.13, sy + 0.005], nose = [sx + 0.14, sy - 0.012];
-  B(ST, 0, post, 0); B(sr, -0.065, sr, 0.065); B(sr, -0.065, nose, 0); B(sr, 0.065, nose, 0); B(post, 0, [sx, sy - 0.004], 0);
+  /* saddle: wide at the back, waisted, a nose that dips a little, on one rail above the post */
+  const post = [sx, sy - 0.032], tail = [sx - 0.125, sy + 0.012], waist = [sx + 0.015, sy - 0.002], nose = [sx + 0.145, sy - 0.014];
+  B(ST, 0, post, 0); B([sx - 0.075, sy - 0.03], 0, [sx + 0.08, sy - 0.034], 0);
+  B(tail, -0.07, tail, 0.07); B(nose, -0.012, nose, 0.012);
+  for (const s of [-1, 1]) { B(tail, s * 0.07, waist, s * 0.034); B(waist, s * 0.034, nose, s * 0.012); }
 }
 
+/* Standing, a wheel shows all its spokes, laced to both sides of the hub. The faster it turns, the more they blur:
+   every third stays bright, so the turning can still be read, the rest fade to a shimmer. */
+const SPOKES = 18, FLANGE = 0.027;
 function drawWheels(Lb, Lt, cb, ct, ca) {
   for (const ax of [RA, FA]) {
+    const turn = ax === FA ? sim.front : sim.wheel, blur = ax === FA ? sim.blurFront : sim.blur;
     circle(Lb, ax[0], ax[1], 0, WHEEL, 36, cb);
     circle(Lt, ax[0], ax[1], 0, WHEEL - 0.03, 30, ct);
     circle(Lt, ax[0], ax[1], 0, 0.022, 8, ct);
-    for (let i = 0; i < 6; i++) { const a = -sim.wheel + i / 6 * TAU; Lt.seg(ax[0], ax[1], 0, ax[0] + (WHEEL - 0.03) * Math.cos(a), ax[1] + (WHEEL - 0.03) * Math.sin(a), 0, ct); }
+    for (let i = 0; i < SPOKES; i++) {
+      const bright = i % 3 === 0 ? 0.8 + 0.15 * blur : 0.8 - 0.52 * blur;
+      const a = -turn + i / SPOKES * TAU;
+      Lt.seg(ax[0], ax[1], i % 2 ? FLANGE : -FLANGE, ax[0] + (WHEEL - 0.03) * Math.cos(a), ax[1] + (WHEEL - 0.03) * Math.sin(a), 0, ct, bright);
+    }
   }
   const ZC = 0.055;
   circle(Lt, 0, 0, ZC, 0.092, 22, cb, -ca);
@@ -39,7 +50,7 @@ function drawWheels(Lb, Lt, cb, ct, ca) {
 }
 
 /* Fahrer samt Kurbeln und Pedalen; gibt die Pose des rechten Beins zurück */
-function drawBody(Lb, Lr, cb, cr, ca, h, self) {
+function drawBody(Lb, Lr, Lh, cb, cr, ca, h, self) {
   const B = (a, za, b, zb) => Lb.seg(a[0], a[1], za, b[0], b[1], zb, cb);
   const R = legPose(ca, h), Lg = legPose(ca + Math.PI, h), hip = R.hip;
   /* Hände wandern zwischen Bremsgriffen (0,5) und Unterlenker (1); der Oberkörper folgt */
@@ -49,6 +60,8 @@ function drawBody(Lb, Lr, cb, cr, ca, h, self) {
   const head = [sh[0] + 0.105, sh[1] + 0.135];
   const S = (a, za, b, zb) => Lr.seg(a[0], a[1], za, b[0], b[1], zb, cr);
   S(sh, -0.185, sh, 0.185); S(hip, -0.085, hip, 0.085); S(sh, 0, [head[0] - 0.035, head[1] - 0.08], 0);
+  /* spine: gives the trunk a middle from the front and from behind */
+  Lr.seg(hip[0], hip[1], 0, sh[0], sh[1], 0, cr, 0.55);
   let k = 5;
   for (const [s, P] of [[1, R], [-1, Lg]]) {
     const cz = s * 0.075;
@@ -64,7 +77,7 @@ function drawBody(Lb, Lr, cb, cr, ca, h, self) {
       kps[k++].position.set(hip[0], hip[1], s * 0.085); kps[k++].position.set(P.knee[0], P.knee[1], s * 0.1); kps[k++].position.set(P.ankle[0], P.ankle[1], s * 0.115);
     }
   }
-  for (let i = 0; i < headEdges.length; i += 6) Lr.seg(head[0] + headEdges[i], head[1] + headEdges[i + 1], headEdges[i + 2], head[0] + headEdges[i + 3], head[1] + headEdges[i + 4], headEdges[i + 5], cr, 0.8);
+  for (let i = 0; i < headEdges.length; i += 6) Lh.seg(head[0] + headEdges[i], head[1] + headEdges[i + 1], headEdges[i + 2], head[0] + headEdges[i + 3], head[1] + headEdges[i + 4], headEdges[i + 5], cr);
   if (!self) return R;
   kps[0].position.set(head[0] + 0.095, head[1] - 0.02, 0);
   kps[1].position.set(head[0] + 0.075, head[1] + 0.025, 0.035); kps[2].position.set(head[0] + 0.075, head[1] + 0.025, -0.035);
@@ -84,11 +97,11 @@ function drawKneeArc(Lr, R) {
   knee3.set(kn[0], kn[1], 0.1); sim.kneeAngle = R.angle;
 }
 
-/* Ein Fahrer samt Rad; self = der eigene Fahrer mit Keypoints, Winkelbogen und Messpunkt am Knie */
-function drawRider(Lb, Lt, Lr, cb, ct, cr, ca, self) {
+/* Ein Fahrer samt Rad; self = der eigene Fahrer mit Keypoints, Winkelbogen und Messpunkt am Knie; Lh nimmt den Kopf auf */
+function drawRider(Lb, Lt, Lr, Lh, cb, ct, cr, ca, self) {
   const h = sim.saddleH;
   drawFrame(Lb, cb, h); drawWheels(Lb, Lt, cb, ct, ca);
-  const R = drawBody(Lb, Lr, cb, cr, ca, h, self);
+  const R = drawBody(Lb, Lr, Lh, cb, cr, ca, h, self);
   if (self) drawKneeArc(Lr, R);
 }
 
@@ -185,7 +198,7 @@ function drawAir(V, x0) {
 
 /* Boden: Randlinien und Marken, die mit der Fahrgeschwindigkeit nach hinten laufen */
 function drawGround() {
-  const gIn = intro.active ? smooth(1.2, 3.0, intro.t) : 1;
+  const gIn = (intro.active ? smooth(1.2, 3.0, intro.t) : 1) * sim.travel * sim.ground;
   const gx = sim.zoomX - 0.09, gh = 2.4 + (sim.zoomR - RADIUS), gs = gh / 6, span = 2 * gh + 0.6;
   const rw = sim.roadHalf, tick = 0.17 * rw / 0.55;
   for (const z of [sim.zoomZ - rw, sim.zoomZ + rw]) for (let i = 0; i < 12; i++) {
@@ -205,7 +218,7 @@ function drawCompany() {
     for (let k = 1; k <= 4; k++) {
       if (k === ride.place) continue;
       packThin.ox = packBike.ox = packBody.ox = (ride.place - k) * PITCH;
-      drawRider(packBike, packThin, packBody, COL.packBike, COL.packThin, COL.pack, sim.crank + k * 1.7, false);
+      drawRider(packBike, packThin, packBody, packThin, COL.packBike, COL.packThin, COL.pack, sim.crank + k * 1.7, false);
     }
   }
   if (ride.mode === 'peloton' && sim.crowdIn > 0.01) drawCrowd();
@@ -236,18 +249,19 @@ function finish() {
   crowdL.mat.opacity = sim.crowdIn; vehL.mat.opacity = sim.vehIn; airL.mat.opacity = 0.8 * sim.vehIn; airHot.mat.opacity = 0.9 * sim.vehIn;
   /* weit herausgezoomt werden die Linien des eigenen Fahrers dünner */
   const ws = clamp(2.4 * RADIUS / sim.zoomR, 0.45, 1);
-  rider.mat.linewidth = rider.width * ws; bike.mat.linewidth = bike.width * ws; glowMat.linewidth = 9 * ws;
+  rider.mat.linewidth = rider.width * ws; skull.mat.linewidth = skull.width * ws; bike.mat.linewidth = bike.width * ws; glowMat.linewidth = 9 * ws;
   for (let i = 0; i < 17; i++) {
     const s = intro.active ? pop((intro.t - kpAt(i)) / 0.35) : 1;
-    kps[i].visible = s > 0.001; kps[i].scale.setScalar(Math.max(s * sim.points, 0.001));
+    /* the five points of the face sit close together: drawn smaller, they do not clot the head */
+    kps[i].visible = s > 0.001; kps[i].scale.setScalar(Math.max(s * sim.points * (i < 5 ? 0.55 : 1), 0.001));
   }
 }
 
-const LAYERS = [ground, thin, bike, rider, packThin, packBike, packBody, crowdL, vehL, airL, airHot];
+const LAYERS = [ground, thin, bike, rider, skull, packThin, packBike, packBody, crowdL, vehL, airL, airHot];
 export function build() {
   for (const L of LAYERS) L.begin();
   drawGround();
-  drawRider(bike, thin, rider, COL.bike, COL.thin, COL.rider, sim.crank, true);
+  drawRider(bike, thin, rider, skull, COL.bike, COL.thin, COL.rider, sim.crank, true);
   drawCompany();
   drawWindArrow();
   for (const L of LAYERS) L.end();

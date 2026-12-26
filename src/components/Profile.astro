@@ -1,13 +1,19 @@
 ---
-import { STAGES, PATH, WIDTH, HEIGHT, xOf, lineAt } from '../scripts/rider/route.js';
+import { PATH, WIDTH, HEIGHT, xOf, lineAt, stagesIn } from '../scripts/rider/route.js';
 
-const about = STAGES.findIndex((s) => s.stations);
-const { stations } = STAGES[about];
+interface Props {
+  lang: 'de' | 'en';
+  label: string;
+}
+const { lang, label } = Astro.props;
+const stages = stagesIn(lang);
+const about = stages.findIndex((s) => s.stations);
+const { stations } = stages[about];
 const signs = stations.map((_, i) => xOf(about, (i + 0.5) / stations.length));
 const box = `0 0 ${WIDTH} ${HEIGHT}`;
 ---
-<nav class="profile" aria-label="Strecke">
-  <p class="here" id="here" aria-hidden="true"><b id="hereName">{STAGES[0].label}</b> <span id="sign"></span><span class="note" id="note">{STAGES[0].note}</span></p>
+<nav class="profile" aria-label={label}>
+  <p class="here" id="here" aria-hidden="true"><b id="hereName">{stages[0].label}</b> <span id="sign"></span><span class="note" id="note">{stages[0].note}</span></p>
   <div class="plot">
     <svg viewBox={box} preserveAspectRatio="none" aria-hidden="true">
       <path d={PATH} />
@@ -16,7 +22,7 @@ const box = `0 0 ${WIDTH} ${HEIGHT}`;
     <svg class="done" id="done" viewBox={box} preserveAspectRatio="none" aria-hidden="true"><path d={PATH} /></svg>
     <span class="dot" id="dot" aria-hidden="true"></span>
     <ol>
-      {STAGES.map((s) => (
+      {stages.map((s) => (
         <li style={`flex-grow:${s.w}`}><a href={`#${s.id}`} data-stop={s.id}><span>{s.label}</span></a></li>
       ))}
     </ol>

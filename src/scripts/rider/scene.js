@@ -68,15 +68,17 @@ export const ground = new Layer(60, 1, 0.9, null, 0);
 export const thin = new Layer(260, 1, 0.95, 'radial', 1.6);
 export const bike = new Layer(200, 1.8, 1, 'radial', 1.45);
 export const rider = new Layer(90, 2.6, 1, 'seq', 0.75, 0.02);
+/* the head: a fine cage, so that the limbs, which are what is measured, stay the boldest lines; drawn right after the body */
+export const skull = new Layer(30, 1.3, 1, 'seq', 1.15, 0.02);
 /* Mitfahrer in der Gruppe: eigene Liniengruppen ohne Aufbau-Animation */
-export const packThin = new Layer(420, 1, 0, null, 0), packBike = new Layer(400, 1.5, 0, null, 0), packBody = new Layer(170, 2.2, 0, null, 0);
+export const packThin = new Layer(560, 1, 0, null, 0), packBike = new Layer(440, 1.5, 0, null, 0), packBody = new Layer(170, 2.2, 0, null, 0);
 /* Peloton (vereinfachte Fahrer), Fahrzeug und Luftströmung */
 export const crowdL = new Layer(4300, 1.1, 0, null, 0), vehL = new Layer(560, 1.4, 0, null, 0), airL = new Layer(340, 1, 0, null, 0), airHot = new Layer(340, 2, 0, null, 0);
 airHot.mat.blending = THREE.AdditiveBlending;
 export const glowMat = new LineMaterial({ linewidth: 9, vertexColors: true, transparent: true, opacity: 0.14, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending });
 export const glow = new LineSegments2(rider.geo, glowMat); glow.frustumCulled = false;
-[ground.mesh, airL.mesh, airHot.mesh, crowdL.mesh, vehL.mesh, packThin.mesh, packBike.mesh, packBody.mesh, thin.mesh, bike.mesh, glow, rider.mesh].forEach((m, i) => { m.renderOrder = i + 1; rig.add(m); });
-export const lineMats = [ground.mat, airL.mat, airHot.mat, crowdL.mat, vehL.mat, packThin.mat, packBike.mat, packBody.mat, thin.mat, bike.mat, rider.mat, glowMat];
+[ground.mesh, airL.mesh, airHot.mesh, crowdL.mesh, vehL.mesh, packThin.mesh, packBike.mesh, packBody.mesh, thin.mesh, bike.mesh, skull.mesh, glow, rider.mesh].forEach((m, i) => { m.renderOrder = i + 1; rig.add(m); });
+export const lineMats = [ground.mat, airL.mat, airHot.mat, crowdL.mat, vehL.mat, packThin.mat, packBike.mat, packBody.mat, thin.mat, bike.mat, skull.mat, rider.mat, glowMat];
 
 /* Keypoints wie bei MoveNet: 17 Punkte */
 export const kpGeo = new THREE.SphereGeometry(0.017, 12, 8);
@@ -94,5 +96,14 @@ export const headEdges = new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(0
 export const sim = { saddleH: 0.735, crank: 1.15, wheel: 0, road: 0, spin: 0, playing: !reduce, posNow: 0.5,
   zoomX: 0.09, zoomZ: 0, zoomR: 1.1, roadHalf: 0.55, packIn: 0, crowdIn: 0, vehIn: 0, gapNow: 10, airStep: 0, clockNow: 0, kneeAngle: 0,
   /* set by the stages: share of pedalling and rolling, picture margin, size of the keypoints */
-  pedal: 1, roll: 1, fit: 1, points: 1 };
-export const knee3 = new THREE.Vector3(), wind3 = new THREE.Vector3(), gap3 = new THREE.Vector3();
+  pedal: 1, roll: 1, fit: 1, points: 1,
+  /* travel: share of the road that moves under the bike (0 on the trainer and on the plinth), front: angle of the front wheel,
+     orbit: turn of the camera in rad/s, signAt: station whose sign is in the picture */
+  travel: 1, front: 0, orbit: 0, signAt: -1,
+  /* ground: how much of the road is drawn (0 out in space) */
+  ground: 1,
+  /* how much of the spokes the turning blurs away, 0..1, rear and front wheel */
+  blur: 0, blurFront: 0,
+  /* the visit's ride so far: metres, seconds in motion, joules */
+  dist: 0, time: 0, work: 0 };
+export const knee3 = new THREE.Vector3(), wind3 = new THREE.Vector3(), gap3 = new THREE.Vector3(), sign3 = new THREE.Vector3();

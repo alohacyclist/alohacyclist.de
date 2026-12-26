@@ -1,4 +1,4 @@
-import { $, clamp } from './util.js';
+import { $, clamp, T } from './util.js';
 import { ride, MODES, VEH, SEGS, SURF_KEYS, P_MIN, P_MAX, powerOf, sliderOf, gapOf, gapSlider } from './physics.js';
 import { intro, sim } from './scene.js';
 import { resetView } from './camera.js';
@@ -30,7 +30,7 @@ $('surf').addEventListener('input', e => { ride.surface = SURF_KEYS[+e.target.va
 $('pw').value = sliderOf(ride.power); syncWkg();
 
 const playBtn = $('btnPlay');
-const showPlay = () => { const t = sim.playing ? 'Pause' : 'Weiter'; playBtn.classList.toggle('paused', !sim.playing); playBtn.setAttribute('aria-label', t); playBtn.title = t; };
+const showPlay = () => { const t = sim.playing ? T.pause : T.resume; playBtn.classList.toggle('paused', !sim.playing); playBtn.setAttribute('aria-label', t); playBtn.title = t; };
 playBtn.addEventListener('click', () => { sim.playing = !sim.playing; showPlay(); });
 $('btnBuild').addEventListener('click', () => { intro.active = true; intro.t = 0; sim.spin = 0; });
 $('btnReset').addEventListener('click', resetView);

@@ -2,7 +2,7 @@
    Moving against the direction of travel is headwind, across it side wind; the figures follow through the model.
    Seen exactly from the side the mouse can only move along the road, so there the gust has no side part. */
 import * as THREE from 'three';
-import { $, reduce, clamp, set, de } from './util.js';
+import { $, reduce, clamp, set, num, T } from './util.js';
 import { ride, air, gustEffect } from './physics.js';
 import { view, canvas, camera, rig, COL, Layer, lineMats, intro, sim, TARGET } from './scene.js';
 
@@ -86,8 +86,8 @@ function blow(dt) {
    then wind and label fade together. x runs along the road (positive = headwind), z across it. */
 const HOLD = 2000;
 const held = { x: 0, z: 0, at: -Infinity, kind: '' };
-const kindOf = (x, z) => (Math.abs(x) >= Math.abs(z) ? (x > 0 ? 'Gegenwind' : 'Rückenwind') : 'Seitenwind');
-const signed = v => (v < 0 ? '−' : '+') + de(Math.abs(v), Math.abs(v) < 9.95 ? 1 : 0);
+const kindOf = (x, z) => (Math.abs(x) >= Math.abs(z) ? (x > 0 ? T.headwind : T.tailwind) : T.crosswind);
+const signed = v => (v < 0 ? '−' : '+') + num(Math.abs(v), Math.abs(v) < 9.95 ? 1 : 0);
 
 function hold(now) {
   const x = clamp(-mouse.vel.x, -MAX, MAX), z = clamp(-mouse.vel.z, -MAX, MAX), s = Math.hypot(x, z);
