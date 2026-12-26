@@ -69,7 +69,10 @@ const projects = [
     id: 'spaceescape',
     small: true,
     shot: { src: shotSpace, kind: 'desk' },
-    links: [{ label: 'GitHub', href: 'https://github.com/alohacyclist/the-space-escape' }],
+    links: [
+      { label: lang === 'en' ? 'Play' : 'Spielen', href: 'https://alohacyclist.github.io/the-space-escape/' },
+      { label: 'GitHub', href: 'https://github.com/alohacyclist/the-space-escape' },
+    ],
   },
 ].map((p) => ({ ...p, ...t.projects[p.id] }));
 ---
