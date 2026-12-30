@@ -64,7 +64,7 @@ if(!ruhig){let l=0;const lauf=n=>{if(z&&!$('#v-start').hidden&&scrollY<innerHeig
 }
 
 /* ---------- Übersicht: alle Routen im selben Maßstab, verbunden zu einer Straße ---------- */
-$('#baender').innerHTML=REISEN.map((t,i)=>`<section class="band${i%2?'':' re'}" id="b-${t.id}" style="background:${t.bg};color:${t.ink}"><div class="bt"><h2>${t.name}</h2><p class="m">${[t.jahr,t.km,t.von].filter(Boolean).join(', ')}</p><p class="z">${t.zeile}</p><div class="fuss"><a class="los" href="#${t.id}" aria-label="${t.name}: Losfahren">Losfahren</a><p class="rad"><svg viewBox="-24 -62 196 124" aria-hidden="true"></svg><span><b>Setup</b>${t.setup.text}</span></p></div></div></section>`).join('');
+$('#baender').innerHTML=REISEN.map((t,i)=>`<section class="band${i%2?'':' re'}" id="b-${t.id}" style="background:${t.bg};color:${t.ink}"><div class="bt"><h2>${t.name}</h2><p class="m">${[t.jahr,t.km,t.von].filter(Boolean).join(', ')}</p><p class="z">${t.zeile}</p><div class="fuss"><a class="los" href="#${t.id}" aria-label="${t.name}: Abfahrt!">Abfahrt!</a><p class="rad"><svg viewBox="-24 -62 196 124" aria-hidden="true"></svg><span><b>Setup</b>${t.setup.text}</span></p></div></div></section>`).join('');
 $$('.rad svg').forEach((e,i)=>fahrer(e,REISEN[i].ink,REISEN[i].setup)(.9,1.45,1,-.05));
 const glatt=p=>{if(p.length<3)return'M'+p.map(q=>f1(q[0])+' '+f1(q[1])).join('L');let d=`M${f1(p[0][0])} ${f1(p[0][1])}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;d+=`C${f1(b[0]+(c[0]-a[0])/6)} ${f1(b[1]+(c[1]-a[1])/6)} ${f1(c[0]-(e[0]-b[0])/6)} ${f1(c[1]-(e[1]-b[1])/6)} ${f1(c[0])} ${f1(c[1])}`}return d};
 function linie(){
