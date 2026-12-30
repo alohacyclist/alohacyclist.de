@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Aloha Cycling Blog</title>
+<meta name="description" content="Zehn Radreisen von 2012 bis 2018, eine Straße: vom Nullarbor über Hawaii und den Pamir bis nach Portugal.">
+<link rel="canonical" href="https://alohacyclist.de/blog/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Aloha Cycling Blog">
+<meta property="og:description" content="Zehn Radreisen von 2012 bis 2018, eine Straße: vom Nullarbor über Hawaii und den Pamir bis nach Portugal.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alohacyclist.de/blog/">
+<meta property="og:image" content="https://alohacyclist.de/blog/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0FA3B1">
+<link rel="preload" href="overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a class="logo" href="#start">Aloha Cycling Blog</a><nav><a href="#reisen">Reisen</a><a class="ex" href="https://alohacyclist.de">alohacyclist.de</a></nav></header>
+
+<main id="v-start">
+  <section class="hero" id="hero">
+    <svg id="heropic" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Küste von oben: Ein bepackter Radfahrer fährt eine Straße entlang und wirft einen langen Schatten"></svg>
+    <div class="htxt">
+      <h1>Aloha<br>Cycling<br>Blog</h1>
+      <p>Zehn Geschichten, eine Straße. Jede Route ist im selben Maßstab gezeichnet: Was hier kurz aussieht, war auch kürzer.</p>
+    </div>
+  </section>
+  <div id="reisen"><svg id="linie" aria-hidden="true"></svg><div id="baender"></div></div>
+  <footer class="foot"><p class="gross">Aloha.</p><p>Durchgezogen ist gefahren, gestrichelt ist geflogen. Die Routen sind ungefähr: gezeichnet nach den Orten in den Texten, nicht nach GPS.</p><p>Der Fahrer trägt auf jeder Reise das Gepäck, das er dabeihatte.</p><p><a href="/impressum/">Impressum</a> &nbsp; <a href="/datenschutz/">Datenschutz</a></p></footer>
+</main>
+
+<main id="v-reise" hidden>
+  <div id="wetter" aria-hidden="true"></div>
+  <div class="story" id="story"></div>
+  <div id="hud" aria-hidden="true"><svg id="mini"></svg><div class="wo"><b id="h-ort"></b><span id="h-km"></span></div><div class="wasser" id="h-w"><i></i><span></span></div></div>
+</main>
+
+<input type="file" id="datei" accept="image/*" hidden>
+<script src="reisen.js"></script>
+<script src="funde.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
