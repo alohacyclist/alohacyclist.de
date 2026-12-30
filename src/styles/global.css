@@ -202,10 +202,15 @@ h3.sec{margin:40px 0 0;font-family:var(--cond);font-weight:600;font-size:20px;co
   .nav li a{display:block;padding:13px 0;white-space:nowrap}
   .nav .lang a{padding:13px 8px;margin-right:-8px}
 }
-@media (max-width:389px){
+@media (max-width:429px){
   .nav{gap:8px;font-size:14px}
   .nav .brand{font-size:18px}
   .nav ul{gap:10px}
+}
+/* with the language link there are five items, so the name goes earlier */
+@media (max-width:384px){
+  .nav:has(.lang) .brand{display:none}
+  .nav:has(.lang) ul{flex:1;justify-content:space-between}
 }
 @media (max-width:349px){
   .nav .brand{display:none}

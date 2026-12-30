@@ -63,6 +63,7 @@ const ogImage = new URL(t.og, Astro.site);
     <ul>
       <li><a href={to('erfahrung')}>{t.experience}</a></li>
       <li><a href={to('projekte')}>{t.projects}</a></li>
+      <li><a href="/blog/" hreflang="de">Blog</a></li>
       <li><a href={to('kontakt')}>{t.contact}</a></li>
       {home && <li class="lang"><a href={t.other.href} hreflang={t.other.lang} lang={t.other.lang} aria-label={t.other.label} title={t.other.label}>{t.other.code}</a></li>}
     </ul>
